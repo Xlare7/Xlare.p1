@@ -21,4 +21,4 @@ A collection of lightweight, browser-based pharmaceutical tools built to simplif
 These tools are educational prototypes built for learning and demonstration purposes only. They are not a substitute for professional medical advice, diagnosis, or treatment. Always verify clinical decisions with a qualified healthcare professional or official prescribing reference.
 
 ## Author
-Built by **Ashu (Xlare)** — First Year B.Pharm student combining pharmaceutical sciences with software development.
+Built by **(Xlare)** — First Year B.Pharm student combining pharmaceutical sciences with software development.
