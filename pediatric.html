@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pediatric Dose Calculator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input-bg: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --warn: #fbbf24;
+      --ok: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .result-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .badge-warn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+    }
+
+    .badge-ok {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--ok);
+    }
+
+    .error {
+      color: #f87171;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .mini strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Pediatric Dose Calculator</h1>
+    <p class="subtitle">Weight-based (mg/kg with caps), Mosteller BSA, classical dispensing rules, and suspension volume.</p>
+
+    <form id="doseForm" class="card">
+      <div class="grid">
+        <label>
+          Weight (kg)
+          <input type="number" step="any" id="weightKg" value="18" required />
+        </label>
+        <label>
+          Height (cm) — for BSA
+          <input type="number" step="any" id="heightCm" value="110" required />
+        </label>
+        <label>
+          Target Dose (mg/kg)
+          <input type="number" step="any" id="mgPerKg" value="15" required />
+        </label>
+        <label>
+          Doses per Day
+          <input type="number" step="1" min="1" id="dosesPerDay" value="4" />
+        </label>
+        <label>
+          Max Single Dose (mg, optional)
+          <input type="number" step="any" id="maxSingleMg" value="1000" />
+        </label>
+        <label>
+          Max Daily Dose (mg, optional)
+          <input type="number" step="any" id="maxDailyMg" value="4000" />
+        </label>
+        <label>
+          Adult Dose (mg) — for BSA &amp; rules
+          <input type="number" step="any" id="adultDoseMg" value="500" required />
+        </label>
+        <label>
+          Reference BSA (m²)
+          <input type="number" step="any" id="refBsa" value="1.73" required />
+        </label>
+        <label>
+          Age (years) — Young's rule
+          <input type="number" step="any" id="ageYears" value="5" />
+        </label>
+        <label>
+          Age (months) — Fried's rule
+          <input type="number" step="any" id="ageMonths" value="14" />
+        </label>
+        <label>
+          Suspension Strength (mg)
+          <input type="number" step="any" id="strengthMg" value="120" />
+        </label>
+        <label>
+          Per Volume (mL)
+          <input type="number" step="any" id="perMl" value="5" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">Calculate Doses</button>
+        <button type="button" id="resetBtn" class="btn-secondary">Reset Defaults</button>
+      </div>
+      <div id="errorMsg" class="error"></div>
+    </form>
+
+    <div id="results" class="card" style="display:none;">
+      <div class="result-box">
+        <div class="result-title">1. Weight-Based Dose (mg/kg)</div>
+        <div id="kgSummary"></div>
+        <div id="kgBadge"></div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-title">2. Liquid Dispensing Volume</div>
+        <div id="volSummary"></div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-title">3. Body Surface Area (Mosteller)</div>
+        <div id="bsaSummary"></div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-title">4. Classical Dispensing Rules (Exam / Viva Comparison)</div>
+        <div class="rules-grid">
+          <div class="mini"><strong>Clark's Rule</strong><span id="clarkOut"></span></div>
+          <div class="mini"><strong>Young's Rule</strong><span id="youngOut"></span></div>
+          <div class="mini"><strong>Fried's Rule</strong><span id="friedOut"></span></div>
+        </div>
+      </div>
+
+      <p class="note">
+        For exam and practice reference only: classical age/weight rules are not a substitute for current pediatric monographs, renal/hepatic adjustments, or clinical verification.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function numOrNull(id) {
+      const val = document.getElementById(id).value.trim();
+      if (val === "") return null;
+      const n = Number(val);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function calculateAll(event) {
+      if (event) event.preventDefault();
+      const errEl = document.getElementById("errorMsg");
+      const resEl
