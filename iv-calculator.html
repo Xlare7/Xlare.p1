@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IV Drip Rate, Dilution &amp; Reconstitution Checker — Xlare</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --alert: #f87171;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 48%);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.7);
+    }
+
+    .back-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .hero {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #cbd5e1;
+      max-width: 72ch;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tab-btn span {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(56, 189, 248, 0.45);
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button.primary, button.secondary {
+      appearance: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      border: none;
+      background: var(--accent);
+      color: #062033;
+    }
+
+    button.secondary {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi .value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .status.ok { border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+    .status.warn { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
+    .status.alert { border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    .checks {
+      margin: 14px 0 0;
+      padding-left: 18px;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+    }
+
+    .checks li { margin-bottom: 6px; }
+
+    .disclaimer {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fde68a;
+      font-size: 0.86rem;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .form-grid, .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back-link" href="index.html">&larr; Back to Xlare Home</a>
+      <span class="badge">Project 04 &bull; Infusion &amp; Dilution</span>
+    </div>
+
+    <section class="hero">
+      <h1>IV Drip Rate, Dilution &amp; Reconstitution Checker</h1>
+      <p>Verify gravity infusion rates (<strong>gtt/min</strong> and <strong>mL/hr</strong>), post-reconstitution vial strength (<strong>mg/mL</strong>), and <strong>C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></strong> dilutions with a double-check summary for pharmacy labs and OSCE/HPCS notes.</p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Calculator modes">
+      <button class="tab-btn active" data-tab="drip" role="tab" aria-selected="true">
+        1. IV Drip Rate
+        <span>gtt/min &bull; mL/hr &bull; mg/hr</span>
+      </button>
+      <button class="tab-btn" data-tab="reconstitution" role="tab" aria-selected="false">
+        2. Reconstitution
+        <span>Final mg/mL &amp; draw volume</span>
+      </button>
+      <button class="tab-btn" data-tab="dilution" role="tab" aria-selected="false">
+        3. Dilution (C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>)
+        <span>Stock &amp; diluent split</span>
+      </button>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <!-- TAB 1: DRIP RATE -->
+        <div class="tab-pane active" id="pane-drip">
+          <h2>Infusion Parameters</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="drip-vol">Total Volume (mL)</label>
+              <input id="drip-vol" type="number" min="0.1" step="any" value="500" />
+            </div>
+            <div class="field">
+              <label for="drip-time">Duration (hours)</label>
+              <input id="drip-time" type="number" min="0.01" step="any" value="4" />
+            </div>
+            <div class="field">
+              <label for="drip-factor">Administration Set (Drop Factor)</label>
+              <select id="drip-factor">
+                <option value="20" selected>Macro-drip — 20 gtt/mL</option>
+                <option value="15">Macro-drip — 15 gtt/mL</option>
+                <option value="10">Macro-drip — 10 gtt/mL</option>
+                <option value="60">Micro-drip (pediatric) — 60 gtt/mL</option>
+                <option value="custom">Custom drop factor</option>
+              </select>
+            </div>
+            <div class="field" id="custom-df-wrap" style="display:none;">
+              <label for="drip-custom-df">Custom Drop Factor (gtt/mL)</label>
+              <input id="drip-custom-df" type="number" min="1" step="any" value="20" />
+            </div>
+            <div class="field">
+              <label for="drip-drug-mg">Total Drug in Bag (mg, optional)</label>
+              <input id="drip-drug-mg" type="number" min="0" step="any" placeholder="e.g., 1000" />
+            </div>
+            <div class="field">
+              <label for="drip-high-alert">High-Alert / Pediatric Check</label>
+              <select id="drip-high-alert">
+                <option value="no" selected>Standard adult infusion</option>
+                <option value="yes">Pediatric / high-alert (potassium, insulin, vasoactive)</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="calc-drip" type="button">Calculate Rate</button>
+            <button class="secondary" id="copy-summary" type="button">Copy Double-Check Note</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: RECONSTITUTION -->
+        <div class="tab-pane" id="pane-reconstitution">
+          <h2>Vial Reconstitution</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="rec-strength">Vial Strength (mg)</label>
+              <input id="rec-strength" type="number" min="0.1" step="any" value="500" />
+            </div>
+            <div class="field">
+              <label for="rec-diluent">Diluent Added (mL)</label>
+              <input id="rec-diluent" type="number" min="0.1" step="any" value="9.6" />
+            </div>
+            <div class="field">
+              <label for="rec-displacement">Powder Displacement (mL, optional)</label>
+              <input id="rec-displacement" type="number" min="0" step="any" value="0.4" />
+            </div>
+            <div class="field">
+              <label for="rec-target-mg">Target Dose to Withdraw (mg)</label>
+              <input id="rec-target-mg" type="number" min="0.1" step="any" value="250" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="calc-rec" type="button">Calculate Strength</button>
+            <button class="secondary" id="copy-summary-2" type="button">Copy Double-Check Note</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: DILUTION -->
+        <div class="tab-pane" id="pane-dilution">
+          <h2>Dilution Planner (C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub>)</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="dil-c1">Stock Concentration C<sub>1</sub> (mg/mL)</label>
+              <input id="dil-c1" type="number" min="0.001" step="any" value="50" />
+            </div>
+            <div class="field">
+              <label for="dil-c2">Target Concentration C<sub>2</sub> (mg/mL)</label>
+              <input id="dil-c2" type="number" min="0.001" step="any" value="5" />
+            </div>
+            <div class="field full">
+              <label for="dil-v2">Final Total Volume V<sub>2</sub> (mL)</label>
+              <input id="dil-v2" type="number" min="0.1" step="any" value="100" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="calc-dil" type="button">Calculate Dilution</button>
+            <button class="secondary" id="copy-summary-3" type="button">Copy Double-Check Note</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-live="polite">
+        <h2>Results &amp; Sanity Check</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label" id="kpi1-label">Drip Rate</div>
+            <div class="value" id="kpi1-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label" id="kpi2-label">Hourly Flow</div>
+            <div class="value" id="kpi2-val">—</div>
+          </div>
+        </div>
+
+        <div class="status ok" id="status-box">Ready to verify.</div>
+
+        <div class="summary-box" id="summary-box"></div>
+
+        <ul class="checks">
+          <li><strong>Formula check:</strong> Verify units match before multiplying (hours &times; 60 = minutes).</li>
+          <li><strong>Independent double-check:</strong> Recompute with a second method or pump preset for high-alert bags.</li>
+          <li><strong>Label check:</strong> Confirm diluent compatibility (NS vs. D5W) and post-reconstitution stability window.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Educational Prototype Only:</strong> Built for B.Pharm coursework, lab verification, and OSCE/HPCS practice. Always confirm final orders, vial inserts, and institutional infusion protocols with a licensed pharmacist or clinician.
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panes = {
+      drip: document.getElementById('pane-drip'),
+      reconstitution: document.getElementById('pane-reconstitution'),
+      dilution: document.getElementById('pane-dilution')
+    };
+
+    const dfSelect = document.getElementById('drip-factor');
+    const customDfWrap = document.getElementById('custom-df-wrap');
+
+    const kpi1Label = document.getElementById('kpi1-label');
+    const kpi1Val = document.getElementById('kpi1-val');
+    const kpi2Label = document.getElementById('kpi2-label');
+    const kpi2Val = document.getElementById('kpi2-val');
+    const statusBox = document.getElementById('status-box');
+    const summaryBox = document.getElementById('summary-box');
+
+    let activeTab = 'drip';
+    let lastSummary = '';
+
+    function fmt(n, digits = 2) {
+      if (!Number.isFinite(n)) return '—';
+      return Number(n.toFixed(digits)).toString();
+    }
+
+    function setStatus(type, text) {
+      statusBox.className = `status ${type}`;
+      statusBox.textContent = text;
+    }
+
+    function calcDrip() {
+      const vol = parseFloat(document.getElementById('drip-vol').value);
+      const hours = parseFloat(document.getElementById('drip-time').value);
+      const df = dfSelect.value === 'custom'
+        ? parseFloat(document.getElementById('drip-custom-df').value)
+        : parseFloat(dfSelect.value);
+      const drugMg = parseFloat(document.getElementById('drip-drug-mg').value);
+      const highAlert = document.getElementById('drip-high-alert').value === 'yes';
+
+      if (!(vol > 0) || !(hours > 0) || !(df > 0)) {
+        kpi1Label.textContent = 'Drip Rate';
+        kpi1Val.textContent = '—';
+        kpi2Label.textContent = 'Hourly Flow';
+        kpi2Val.textContent = '—';
+        setStatus('alert', 'Enter positive numbers for volume, duration, and drop factor.');
+        summaryBox.textContent = 'Waiting for valid inputs.';
+        return;
+      }
+
+      const mlPerHr = vol / hours;
+      const minutes = hours * 60;
+      const gttPerMin = (vol * df) / minutes;
+      const roundedGtt = Math.round(gttPerMin);
+
+      kpi1Label.textContent = 'Drip Rate';
+      kpi1Val.textContent = `${roundedGtt} gtt/min`;
+      kpi2Label.textContent = 'Hourly Flow';
+      kpi2Val.textContent = `${fmt(mlPerHr)} mL/hr`;
+
+      let rateLine = '';
+      if (Number.isFinite(drugMg) && drugMg > 0) {
+        const conc = drugMg / vol;
+        const mgPerHr = mlPerHr * conc;
+        rateLine = `\nConcentration: ${fmt(conc, 3)} mg/mL | Delivery: ${fmt(mgPerHr, 2)} mg/hr`;
+      }
+
+      if (highAlert) {
+        setStatus('warn', 'High-alert / pediatric mode: perform an independent two-person check and prefer a calibrated smart pump.');
+      } else if (roundedGtt > 120) {
+        setStatus('warn', 'Fast gravity rate (> 120 gtt/min): confirm tubing clamp limits and whether a pressure/pump route is intended.');
+      } else {
+        setStatus('ok', `Standard check passed: ${fmt(gttPerMin, 1)} gtt/min exact (${roundedGtt} drops/min).`);
+      }
+
+      lastSummary = [
+        `[Xlare IV Check] ${fmt(vol, 1)} mL over ${fmt(hours, 2)} hr (${Math.round(minutes)} min)`,
+        `Set: ${df} gtt/mL -> ${roundedGtt} gtt/min | ${fmt(mlPerHr)} mL/hr${rateLine}`
+      ].join('\n');
+      summaryBox.textContent = lastSummary;
+    }
+
+    function calcReconstitution() {
+      const strength = parseFloat(document.getElementById('rec-strength').value);
+      const diluent = parseFloat(document.getElementById('rec-diluent').value);
+      const disp = parseFloat(document.getElementById('rec-displacement').value) || 0;
+      const targetMg = parseFloat(document.getElementById('rec-target-mg').value);
+
+      if (!(strength > 0) || !(diluent > 0) || disp < 0 || !(targetMg > 0)) {
+        kpi1Label.textContent = 'Final Strength';
+        kpi1Val.textContent = '—';
+        kpi2Label.textContent = 'Draw Volume';
+        kpi2Val.textContent = '—';
+        setStatus('alert', 'Enter valid positive values for vial strength, diluent, and target dose.');
+        summaryBox.textContent = 'Waiting for valid inputs.';
+        return;
+      }
+
+      const finalVol = diluent + disp;
+      const conc = strength / finalVol;
+      const drawMl = targetMg / conc;
+
+      kpi1Label.textContent = 'Final Strength';
+      kpi1Val.textContent = `${fmt(conc, 2)} mg/mL`;
+      kpi2Label.textContent = 'Draw Volume';
+      kpi2Val.textContent = `${fmt(drawMl, 2)} mL`;
+
+      if (targetMg > strength) {
+        setStatus('alert', 'Target dose exceeds single-vial strength. Verify whether multiple vials are ordered.');
+      } else {
+        setStatus('ok', `Total reconstituted volume: ${fmt(finalVol, 2)} mL (includes ${fmt(disp, 2)} mL displacement).`);
+      }
+
+      lastSummary = [
+        `[Xlare Reconstitution] ${fmt(strength)} mg + ${fmt(diluent, 2)} mL diluent (disp. ${fmt(disp, 2)} mL)`,
+        `Final: ${fmt(conc, 2)} mg/mL in ${fmt(finalVol, 2)} mL -> Draw ${fmt(drawMl, 2)} mL for ${fmt(targetMg)} mg`
+      ].join('\n');
+      summaryBox.textContent = lastSummary;
+    }
+
+    function calcDilution() {
+      const c1 = parseFloat(document.getElementById('dil-c1').value);
+      const c2 = parseFloat(document.getElementById('dil-c2').value);
+      const v2 = parseFloat(document.getElementById('dil-v2').value);
+
+      if (!(c1 > 0) || !(c2 > 0) || !(v2 > 0)) {
+        kpi1Label.textContent = 'Stock Needed (V1)';
+        kpi1Val.textContent = '—';
+        kpi2Label.textContent = 'Diluent to Add';
+        kpi2Val.textContent = '—';
+        setStatus('alert', 'Enter positive values for C1, C2, and V2.');
+        summaryBox.textContent = 'Waiting for valid inputs.';
+        return;
+      }
+
+      if (c2 > c1) {
+        kpi1Label.textContent = 'Stock Needed (V1)';
+        kpi1Val.textContent = 'Invalid';
+        kpi2Label.textContent = 'Diluent to Add';
+        kpi2Val.textContent = '—';
+        setStatus('alert', 'Target concentration (C2) cannot be higher than stock concentration (C1).');
+        summaryBox.textContent = 'Cannot concentrate a solution by dilution alone.';
+        return;
+      }
+
+      const v1 = (c2 * v2) / c1;
+      const diluentMl = v2 - v1;
+
+      kpi1Label.textContent = 'Stock Needed (V1)';
+      kpi1Val.textContent = `${fmt(v1, 2)} mL`;
+      kpi2Label.textContent = 'Diluent to Add';
+      kpi2Val.textContent = `${fmt(diluentMl, 2)} mL`;
+
+      setStatus('ok', `Mix ${fmt(v1, 2)} mL stock with ${fmt(diluentMl, 2)} mL diluent to reach ${fmt(v2, 2)} mL.`);
+
+      lastSummary = [
+        `[Xlare Dilution] C1=${fmt(c1)} mg/mL -> C2=${fmt(c2)} mg/mL, V2=${fmt(v2, 2)} mL`,
+        `Withdraw ${fmt(v1, 2)} mL stock + add ${fmt(diluentMl, 2)} mL diluent`
+      ].join('\n');
+      summaryBox.textContent = lastSummary;
+    }
+
+    function recalculateActive() {
+      if (activeTab === 'drip') calcDrip();
+      if (activeTab === 'reconstitution') calcReconstitution();
+      if (activeTab === 'dilution') calcDilution();
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        tabs.forEach((t) => {
+          const isActive = t === btn;
+          t.classList.toggle('active', isActive);
+          t.setAttribute('aria-selected', String(isActive));
+        });
+        Object.entries(panes).forEach(([key, pane]) => {
+          pane.classList.toggle('active', key === activeTab);
+        });
+        recalculateActive();
+      });
+    });
+
+    dfSelect.addEventListener('change', () => {
+      customDfWrap.style.display = dfSelect.value === 'custom' ? 'flex' : 'none';
+      calcDrip();
+    });
+
+    document.querySelectorAll('input, select').forEach((el) => {
+      el.addEventListener('input', recalculateActive);
+      el.addEventListener('change', recalculateActive);
+    });
+
+    async function copySummary(button) {
+      if (!lastSummary) return;
+      const prev = button.textContent;
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        button.textContent = 'Copied!';
+      } catch {
+        button.textContent = 'Select box to copy';
+      }
+      setTimeout(() => { button.textContent = prev; }, 1600);
+    }
+
+    document.querySelectorAll('[id^="copy-summary"]').forEach((btn) => {
+      btn.addEventListener('click', () => copySummary(btn));
+    });
+
+    calcDrip();
+  </script>
+</body>
+</html>
