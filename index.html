@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xlare — Pharmaceutical Tools</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --badge-live-bg: #dcfce7;
+      --badge-live-text: #166534;
+      --badge-soon-bg: #f1f5f9;
+      --badge-soon-text: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Hero */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 0 48px;
+      text-align: center;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background: var(--accent-bg);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    header p {
+      max-width: 600px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* Projects Grid */
+    main {
+      flex: 1;
+      padding: 48px 0;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    a.card:hover {
+      transform: translateY(-3px);
+      border-color: #93c5fd;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
+    }
+
+    .card.placeholder {
+      background: #fcfdff;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .card-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-live {
+      background: var(--badge-live-bg);
+      color: var(--badge-live-text);
+    }
+
+    .badge-soon {
+      background: var(--badge-soon-bg);
+      color: var(--badge-soon-text);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .card-action {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card.placeholder .card-action {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 40px 0 32px; }
+      header h1 { font-size: 2rem; }
+      main { padding: 32px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <span class="brand-tag">Pharma & MedTech Projects</span>
+      <h1>Xlare</h1>
+      <p>
+        A collection of practical, lightweight web tools built to simplify pharmaceutical calculations, medication safety checks, and everyday clinical workflows.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="section-title">Available Tools & Projects</div>
+
+      <div class="grid">
+        <!-- Project 1: Drug Interaction Checker -->
+        <a href="interactions.html" class="card">
+          <div>
+            <div class="card-top">
+              <span class="card-num">01</span>
+              <span class="badge badge-live">Live</span>
+            </div>
+            <h2>Drug Interaction Checker</h2>
+            <p>Check combined drug-drug and drug-food interactions with severity levels, mechanisms, and safety precautions.</p>
+          </div>
+          <span class="card-action">Open Tool &rarr;</span>
+        </a>
+
+        <!-- Project 2: Pediatric Dosage Calculator -->
+        <a href="pediatric.html" class="card">
+          <div>
+            <div class="card-top">
+              <span class="card-num">02</span>
+              <span class="badge badge-live">Live</span>
+            </div>
+            <h2>Pediatric Dosage Calculator</h2>
+            <p>Calculate weight-based pediatric medicine doses accurately and verify safe dosage limits quickly.</p>
+          </div>
+          <span class="card-action">Open Tool &rarr;</span>
+        </a>
+
+        <!-- Project 3: Placeholder -->
+        <div class="card placeholder">
+          <div>
+            <div class="card-top">
+              <span class="card-num">03</span>
+              <span class="badge badge-soon">Coming Soon</span>
+            </div>
+            <h2>Project 3</h2>
+            <p>Reserved for an upcoming pharmaceutical or MedTech tool. Check back soon.</p>
+          </div>
+          <span class="card-action">In Development</span>
+        </div>
+
+        <!-- Project 4: Placeholder -->
+        <div class="card placeholder">
+          <div>
+            <div class="card-top">
+              <span class="card-num">04</span>
+              <span class="badge badge-soon">Coming Soon</span>
+            </div>
+            <h2>Project 4</h2>
+            <p>Reserved for an upcoming pharmaceutical or MedTech tool. Check back soon.</p>
+          </div>
+          <span class="card-action">In Development</span>
+        </div>
+
+        <!-- Project 5: Placeholder -->
+        <div class="card placeholder">
+          <div>
+            <div class="card-top">
+              <span class="card-num">05</span>
+              <span class="badge badge-soon">Coming Soon</span>
+            </div>
+            <h2>Project 5</h2>
+            <p>Reserved for an upcoming pharmaceutical or MedTech tool. Check back soon.</p>
+          </div>
+          <span class="card-action">In Development</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      &copy; 2026 Xlare &middot; Educational prototypes only; not a substitute for professional medical advice.
+    </div>
+  </footer>
+
+</body>
+</html>
