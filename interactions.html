@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedCheck — Drug & Food Interaction Checker</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --major-bg: #fef2f2;
+      --major-border: #ef4444;
+      --major-text: #991b1b;
+      --mod-bg: #fffbeb;
+      --mod-border: #f59e0b;
+      --mod-text: #92400e;
+      --safe-bg: #ecfdf5;
+      --safe-border: #10b981;
+      --safe-text: #065f46;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 36px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .chip.food {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .chip button {
+      background: none;
+      padding: 0 2px;
+      font-size: 1rem;
+      color: inherit;
+      line-height: 1;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .empty-hint {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-style: italic;
+    }
+
+    /* Results */
+    .result-banner {
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border-left: 5px solid;
+    }
+
+    .banner-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe-text);
+    }
+
+    .banner-warn {
+      background: var(--major-bg);
+      border-color: var(--major-border);
+      color: var(--major-text);
+    }
+
+    .interaction-item {
+      border-left: 5px solid;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .interaction-item.Major {
+      background: var(--major-bg);
+      border-color: var(--major-border);
+    }
+
+    .interaction-item.Moderate {
+      background: var(--mod-bg);
+      border-color: var(--mod-border);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pair-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge.Major { background: #ef4444; color: #fff; }
+    .badge.Moderate { background: #f59e0b; color: #fff; }
+
+    .item-detail { font-size: 0.92rem; margin-top: 4px; color: #334155; }
+    .item-detail strong { color: #0f172a; }
+
+    .disclaimer {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MedCheck</h1>
+      <p>Drug-Drug & Drug-Food Interaction Checker (Prototype)</p>
+    </header>
+
+    <div class="card">
+      <div class="search-row">
+        <select id="itemSelect" aria-label="Select a medicine or food item">
+          <option value="">-- Select a drug or food item --</option>
+        </select>
+        <button class="btn-primary" id="addBtn">+ Add</button>
+      </div>
+
+      <div class="chips" id="selectedChips">
+        <span class="empty-hint">No items selected yet. Add at least 2 drugs/foods to check.</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="checkBtn">Check Interactions</button>
+        <button class="btn-secondary" id="sampleBtn">Load Demo (Warfarin + Aspirin + Milk)</button>
+        <button class="btn-secondary" id="clearBtn">Clear All</button>
+      </div>
+    </div>
+
+    <div class="card" id="resultsCard" style="display:none;">
+      <div id="resultsContainer"></div>
+    </div>
+
+    <p class="disclaimer">
+      Educational hackathon prototype only — not a substitute for professional medical or pharmacist advice. Always verify prescriptions with a licensed clinician.
+    </p>
+  </div>
+
+  <script>
+    // 1. Master list of items (Drugs + Foods)
+    const ITEMS = [
+      // Drugs
+      { id: "warfarin", label: "Warfarin (Blood Thinner)", type: "drug" },
+      { id: "aspirin", label: "Aspirin", type: "drug" },
+      { id: "ibuprofen", label: "Ibuprofen (NSAID)", type: "drug" },
+      { id: "paracetamol", label: "Paracetamol (Acetaminophen)", type: "drug" },
+      { id: "tetracycline", label: "Tetracycline (Antibiotic)", type: "drug" },
+      { id: "ciprofloxacin", label: "Ciprofloxacin (Antibiotic)", type: "drug" },
+      { id: "atorvastatin", label: "Atorvastatin (Cholesterol)", type: "drug" },
+      { id: "amlodipine", label: "Amlodipine (Blood Pressure)", type: "drug" },
+      { id: "metformin", label: "Metformin (Diabetes)", type: "drug" },
+      { id: "omeprazole", label: "Omeprazole (Antacid / PPI)", type: "drug" },
+      { id: "clopidogrel", label: "Clopidogrel (Antiplatelet)", type: "drug" },
+      { id: "lisinopril", label: "Lisinopril (ACE Inhibitor)", type: "drug" },
+      { id: "levothyroxine", label: "Levothyroxine (Thyroid)", type: "drug" },
+      { id: "sildenafil", label: "Sildenafil", type: "drug" },
+      { id: "nitroglycerin", label: "Nitroglycerin (Nitrate)", type: "drug" },
+      // Foods & Substances
+      { id: "milk", label: "Milk / Dairy Products", type: "food" },
+      { id: "grapefruit", label: "Grapefruit / Grapefruit Juice", type: "food" },
+      { id: "alcohol", label: "Alcohol", type: "food" },
+      { id: "leafy_greens", label: "Leafy Greens (Vitamin K)", type: "food" },
+      { id: "banana", label: "Bananas / High-Potassium Foods", type: "food" },
+      { id: "coffee", label: "Coffee / Calcium Supplements", type: "food" }
+    ];
+
+    // 2. 15 Verified Drug-Drug & Drug-Food Interaction Pairs
+    const INTERACTIONS = [
+      {
+        a: "warfarin", b: "aspirin", severity: "Major",
+        category: "Drug-Drug",
+        mechanism: "Additive anticoagulant and antiplatelet effects impair clotting and irritate gastric mucosa.",
+        action: "Avoid combination unless explicitly prescribed under close INR monitoring; high risk of GI or internal bleeding."
+      },
+      {
+        a: "warfarin", b: "ibuprofen", severity: "Major",
+        category: "Drug-Drug",
+        mechanism: "NSAIDs damage the stomach lining and inhibit platelet aggregation, multiplying bleeding risk with warfarin.",
+        action: "Use paracetamol if pain relief is needed and consult a doctor before taking any NSAID."
+      },
+      {
+        a: "sildenafil", b: "nitroglycerin", severity: "Major",
+        category: "Drug-Drug",
+        mechanism: "Both drugs increase cyclic GMP and dilate blood vessels, causing severe synergistic vasodilation.",
+        action: "Strictly contraindicated — can cause a life-threatening drop in blood pressure."
+      },
+      {
+        a: "clopidogrel", b: "omeprazole", severity: "Moderate",
+        category: "Drug-Drug",
+        mechanism: "Omeprazole inhibits the CYP2C19 enzyme needed to convert clopidogrel into its active antiplatelet form.",
+        action: "Switch to pantoprazole or another non-inhibiting PPI after consulting the prescriber."
+      },
+      {
+        a: "aspirin", b: "ibuprofen", severity: "Moderate",
+        category: "Drug-Drug",
+        mechanism: "Ibuprofen blocks aspirin's binding site on platelets (COX-1), reducing aspirin's heart-protective effect and increasing GI ulcer risk.",
+        action: "If both are required, take aspirin at least 2 hours before ibuprofen."
+      },
+      {
+        a: "lisinopril", b: "ibuprofen", severity: "Moderate",
+        category: "Drug-Drug",
+        mechanism: "NSAIDs constrict afferent renal arterioles while ACE inhibitors dilate efferent ones, reducing kidney perfusion and blunting BP control.",
+        action: "Avoid prolonged NSAID use; monitor blood pressure and kidney function."
+      },
+      {
+        a: "tetracycline", b: "milk", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Calcium ions in dairy chelate (bind) to tetracycline in the gut, forming insoluble complexes that cannot be absorbed.",
+        action: "Space tetracycline at least 2 hours before or after milk, curd, or calcium-rich foods."
+      },
+      {
+        a: "ciprofloxacin", b: "milk", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Divalent cations (calcium) in dairy bind to ciprofloxacin, reducing antibiotic absorption by up to 30–50%.",
+        action: "Take ciprofloxacin with water at least 2 hours before or 6 hours after dairy products."
+      },
+      {
+        a: "atorvastatin", b: "grapefruit", severity: "Major",
+        category: "Drug-Food",
+        mechanism: "Grapefruit inhibits the CYP3A4 enzyme in the gut, causing atorvastatin to build up to toxic levels in the blood.",
+        action: "Avoid grapefruit juice; excess statin levels raise the risk of severe muscle damage (rhabdomyolysis)."
+      },
+      {
+        a: "amlodipine", b: "grapefruit", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Grapefruit blocks CYP3A4 metabolism of amlodipine, increasing its plasma concentration.",
+        action: "Avoid excessive grapefruit intake to prevent dizziness or excessively low blood pressure."
+      },
+      {
+        a: "paracetamol", b: "alcohol", severity: "Major",
+        category: "Drug-Food",
+        mechanism: "Chronic alcohol induces CYP2E1, converting more paracetamol into the toxic metabolite NAPQI while depleting liver glutathione.",
+        action: "Avoid alcohol while taking paracetamol to prevent acute liver toxicity."
+      },
+      {
+        a: "metformin", b: "alcohol", severity: "Major",
+        category: "Drug-Food",
+        mechanism: "Alcohol impairs liver lactate clearance and glucose production, raising the risk of lactic acidosis and hypoglycemia.",
+        action: "Avoid binge or heavy alcohol intake while on metformin."
+      },
+      {
+        a: "warfarin", b: "leafy_greens", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Spinach, kale, and cabbage are rich in Vitamin K, which directly antagonizes warfarin's clotting-factor blockade.",
+        action: "Do not avoid leafy greens completely — keep your daily Vitamin K intake consistent so your dose stays stable."
+      },
+      {
+        a: "lisinopril", b: "banana", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "ACE inhibitors lower aldosterone, reducing potassium excretion in the kidneys.",
+        action: "Avoid excessive high-potassium foods or salt substitutes to prevent hyperkalemia (irregular heartbeat risk)."
+      },
+      {
+        a: "levothyroxine", b: "coffee", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Coffee and calcium supplements reduce the intestinal absorption of levothyroxine, making thyroid treatment less effective.",
+        action: "Take levothyroxine on an empty stomach with water and wait 30–60 minutes before coffee (4 hours before calcium)."
+      }
+    ];
+
+    // 3. UI State & DOM Elements
+    const selectedIds = new Set();
+    const itemSelect = document.getElementById("itemSelect");
+    const selectedChips = document.getElementById("selectedChips");
+    const resultsCard = document.getElementById("resultsCard");
+    const resultsContainer = document.getElementById("resultsContainer");
+
+    // Populate dropdown
+    ITEMS.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = `${item.type === "food" ? "[Food] " : "[Drug] "}${item.label}`;
+      itemSelect.appendChild(opt);
+    });
+
+    function getItemById(id) {
+      return ITEMS.find(i => i.id === id);
+    }
+
+    function renderChips() {
+      selectedChips.innerHTML = "";
+      if (selectedIds.size === 0) {
+        selectedChips.innerHTML = `<span class="empty-hint">No items selected yet. Add at least 2 drugs/foods to check.</span>`;
+        return;
+      }
+
+      selectedIds.forEach(id => {
+        const item = getItemById(id);
+        const chip = document.createElement("span");
+        chip.className = `chip ${item.type === "food" ? "food" : ""}`;
+        chip.innerHTML = `${item.label} <button type="button" aria-label="Remove ${item.label}" data-id="${id}">&times;</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          selectedIds.delete(id);
+          renderChips();
+          if (resultsCard.style.display === "block") checkInteractions();
+        });
+        selectedChips.appendChild(chip);
+      });
+    }
+
+    function checkInteractions() {
+      const ids = Array.from(selectedIds);
+      resultsCard.style.display = "block";
+
+      if (ids.length < 2) {
+        resultsContainer.innerHTML = `<div class="result-banner banner-safe">Please add at least 2 drugs or food items to run a check.</div>`;
+        return;
+      }
+
+      const found = INTERACTIONS.filter(rule => ids.includes(rule.a) && ids.includes(rule.b));
+
+      if (found.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="result-banner banner-safe">
+            No known interactions found among the selected items in this 15-pair database.
+          </div>
+          <p class="item-detail">Tip: This prototype checks 15 common pairs. Always double-check complex prescriptions with a clinical reference.</p>
+        `;
+        return;
+      }
+
+      const majorCount = found.filter(f => f.severity === "Major").length;
+      let html = `
+        <div class="result-banner banner-warn">
+          Found ${found.length} interaction(s)${majorCount ? ` — including ${majorCount} Major warning(s)` : ""}.
+        </div>
+      `;
+
+      // Sort Major warnings to the top
+      found.sort((x, y) => (x.severity === "Major" ? -1 : 1));
+
+      found.forEach(rule => {
+        const itemA = getItemById(rule.a).label;
+        const itemB = getItemById(rule.b).label;
+        html += `
+          <div class="interaction-item ${rule.severity}">
+            <div class="item-header">
+              <span class="pair-title">${itemA} + ${itemB}</span>
+              <span class="badge ${rule.severity}">${rule.severity} • ${rule.category}</span>
+            </div>
+            <p class="item-detail"><strong>Why it happens:</strong> ${rule.mechanism}</p>
+            <p class="item-detail"><strong>Recommended action:</strong> ${rule.action}</p>
+          </div>
+        `;
+      });
+
+      resultsContainer.innerHTML = html;
+    }
+
+    // Event Listeners
+    document.getElementById("addBtn").addEventListener("click", () => {
+      if (itemSelect.value) {
+        selectedIds.add(itemSelect.value);
+        itemSelect.value = "";
+        renderChips();
+      }
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", checkInteractions);
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      selectedIds.clear();
+      renderChips();
+      resultsCard.style.display = "none";
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      selectedIds.clear();
+      ["warfarin", "aspirin", "tetracycline", "milk"].forEach(id => selectedIds.add(id));
+      renderChips();
+      checkInteractions();
+    });
+  </script>
+</body>
+</html>
