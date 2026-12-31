@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titration &amp; Assay Studio (2D / 3D) | Xlare</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-inner: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-hover: #0ea5e9;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-text: #4ade80;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-text: #fbbf24;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-text: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(129, 140, 248, 0.11), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 56px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 1.78rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; }
+
+    .safety-banner {
+      background: var(--warn-bg);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      margin: 14px 0 18px;
+    }
+
+    .preset-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .preset-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.24);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .card h2 { font-size: 1.08rem; }
+    .card-sub { color: var(--muted); font-size: 0.83rem; margin-bottom: 14px; }
+
+    /* 2D / 3D Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061326;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    .field select, .field input[type="number"] {
+      width: 100%;
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .field select:focus, .field input:focus { border-color: var(--accent); }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 8px;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: var(--text);
+      transition: all 0.12s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active-toggle {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #082f49; }
+
+    /* 2D Lab Bench */
+    .stage-2d {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (max-width: 580px) { .stage-2d { grid-template-columns: 1fr; } }
+
+    .svg-box {
+      background: radial-gradient(circle at 50% 35%, #162440 0%, #091120 75%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 3D Lab Viewport */
+    .stage-3d { display: none; }
+    .stage-3d.active { display: block; }
+    .stage-2d.hidden { display: none; }
+
+    .viewport-3d {
+      position: relative;
+      height: 430px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #050913;
+    }
+    #three-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #three-canvas:active { cursor: grabbing; }
+
+    .hud-3d {
+      position: absolute;
+      inset: 10px 10px auto 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .hud-group {
+      display: flex;
+      gap: 4px;
+      pointer-events: auto;
+      background: rgba(5, 9, 19, 0.8);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .hud-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hud-btn:hover, .hud-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: var(--accent);
+    }
+
+    .meniscus-strip {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(5, 9, 19, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+    .swatch { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .swatch-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.45); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metrics-row-3d {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) { .metrics-row-3d { grid-template-columns: repeat(2, 1fr); } }
+
+    .metric {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .metric .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric .v { font-size: 1.06rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+    .status {
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+    .status.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .status.danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .subtab {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
+
+    .steps-list { padding-left: 18px; font-size: 0.86rem; color: #cbd5e1; }
+    .steps-list li { margin-bottom: 7px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 540px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+    .info-box strong { display: block; color: var(--accent); font-size: 0.74rem; text-transform: uppercase; margin-bottom: 3px; }
+
+    .bullet-points { padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; margin-top: 8px; }
+    .bullet-points li { margin-bottom: 5px; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.79rem;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: #e2e8f0;
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+
+    .copy-btn {
+      margin-top: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.24); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="back-link" href="index.html">&larr; Back to Xlare Home</a>
+      <span id="webgl-badge" style="font-size:0.75rem;color:var(--muted);">3D Engine: Ready</span>
+    </div>
+
+    <header>
+      <span class="badge">Project 04 &bull; Dual 2D / 3D Studio Lab</span>
+      <h1>Titration &amp; Assay Studio</h1>
+      <p class="subtitle">Syllabus-aligned B.Pharm volumetric assays with instant switching between your 2D SVG bench and the studio-lit 3D analytical lab.</p>
+    </header>
+
+    <div class="safety-banner">
+      <strong>Academic &amp; Lab-Audit Scope:</strong> Endpoint hues, equivalence estimates, and % purity readouts are for B.Pharm coursework and formula verification. Always confirm IP/USP molarity factors, blank corrections, and calibrated glassware in the lab.
+    </div>
+
+    <div class="preset-bar" id="preset-bar"></div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2>1. Reagents, Amount &amp; Indicator</h2>
+          <p class="card-sub">Select titration category, syllabus assay, titrant, analyte, sample amount, and indicator.</p>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="sel-type">Titration Category</label>
+              <select id="sel-type" onchange="onTypeChange()"></select>
+            </div>
+            <div class="field">
+              <label for="sel-preset">Syllabus Assay / Method</label>
+              <select id="sel-preset" onchange="onPresetChange()"></select>
+            </div>
+            <div class="field">
+              <label for="sel-titrant">Titrant (Burette)</label>
+              <select id="sel-titrant" onchange="recompute()"></select>
+            </div>
+            <div class="field">
+              <label for="sel-analyte">Analyte / Titrand (Flask)</label>
+              <select id="sel-analyte" onchange="recompute()"></select>
+            </div>
+            <div class="field">
+              <label for="inp-norm">Titrant Normality / Molarity (N or M)</label>
+              <input type="number" id="inp-norm" step="0.005" min="0.001" value="0.1" oninput="recompute()" />
+            </div>
+            <div class="field">
+              <label for="inp-sample-mg">Sample Taken (mg)</label>
+              <input type="number" id="inp-sample-mg" step="1" min="1" value="250" oninput="recompute()" />
+            </div>
+            <div class="field">
+              <label for="sel-indicator">Indicator</label>
+              <select id="sel-indicator" onchange="recompute()"></select>
+            </div>
+            <div class="field">
+              <label for="inp-factor">Equivalence Factor (mg per mL of 1N/1M)</label>
+              <input type="number" id="inp-factor" step="0.01" min="0.01" value="5.35" oninput="recompute()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="subtabs">
+            <button class="subtab active" data-sub="reaction">Reaction &amp; Key Points</button>
+            <button class="subtab" data-sub="steps">Step-by-Step Lab</button>
+            <button class="subtab" data-sub="curve">Titration Curve</button>
+          </div>
+
+          <div id="sub-reaction" class="subpanel active">
+            <p id="theory-text" style="font-size:0.86rem;color:#cbd5e1;"></p>
+            <div class="mono" id="eq-text"></div>
+            <div class="info-grid">
+              <div class="info-box">
+                <strong>Standardization</strong>
+                <span id="std-text"></span>
+              </div>
+              <div class="info-box">
+                <strong>Indicator Transition</strong>
+                <span id="ind-range-text"></span>
+              </div>
+            </div>
+            <div class="status warn" id="trap-text"></div>
+            <ul class="bullet-points" id="key-points-list"></ul>
+          </div>
+
+          <div id="sub-steps" class="subpanel">
+            <ol class="steps-list" id="steps-list"></ol>
+          </div>
+
+          <div id="sub-curve" class="subpanel">
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Response vs. burette volume added (green dashed = Est. EQ, amber = Current meniscus).</p>
+            <svg id="curve-svg" viewBox="0 0 460 190" style="width:100%;background:var(--card-inner);border:1px solid var(--border);border-radius:10px;"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <h2>2. Retort Stand &amp; Drop-by-Drop Bench</h2>
+            <div class="mode-switch" role="group" aria-label="View mode">
+              <button class="mode-btn active" id="mode-2d" onclick="setViewMode('2d')">2D View</button>
+              <button class="mode-btn" id="mode-3d" onclick="setViewMode('3d')">3D Lab</button>
+            </div>
+          </div>
+          <p class="card-sub" id="mode-sub">Classic 2D SVG bench with swelling drops, ripples, plume mixing, and meniscus tracking.</p>
+
+          <!-- 2D STAGE -->
+          <div class="stage-2d" id="stage-2d">
+            <div class="svg-box">
+              <svg id="lab-svg" width="244" height="332" viewBox="0 0 244 332">
+                <defs>
+                  <linearGradient id="glassShine" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+                    <stop offset="35%" stop-color="#ffffff" stop-opacity="0.04"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14"/>
+                  </linearGradient>
+                  <clipPath id="flaskClip">
+                    <path d="M112 246 L148 246 L198 293 Q201 299 191 299 L69 299 Q59 299 62 293 Z"/>
+                  </clipPath>
+                </defs>
+
+                <rect x="46" y="302" width="168" height="12" rx="4" fill="#e2e8f0" opacity="0.92"/>
+                <rect x="18" y="310" width="208" height="11" rx="3" fill="#334155"/>
+                <rect x="38" y="12" width="9" height="300" rx="2" fill="#94a3b8"/>
+                <rect x="32" y="88" width="21" height="26" rx="2" fill="#64748b"/>
+                <rect x="53" y="96" width="62" height="8" rx="2" fill="#cbd5e1"/>
+                <ellipse cx="130" cy="100" rx="17" ry="11" fill="none" stroke="#94a3b8" stroke-width="3.6"/>
+
+                <rect x="120" y="14" width="20" height="136" rx="3" fill="#0b1324" stroke="#cbd5e1" stroke-width="1.6"/>
+                <rect id="burette-liquid" x="122" y="20" width="16" height="126" fill="#38bdf8" opacity="0.72"/>
+                <path id="meniscus-path" d="M122 20 Q130 24.5 138 20" fill="none" stroke="#e0f2fe" stroke-width="1.6"/>
+                <rect x="120" y="14" width="20" height="136" rx="3" fill="url(#glassShine)" pointer-events="none"/>
+
+                <g stroke="#94a3b8" stroke-width="1" opacity="0.65">
+                  <line x1="120" y1="34" x2="127" y2="34"/><line x1="120" y1="52" x2="125" y2="52"/>
+                  <line x1="120" y1="70" x2="127" y2="70"/><line x1="120" y1="88" x2="125" y2="88"/>
+                  <line x1="120" y1="106" x2="127" y2="106"/><line x1="120" y1="124" x2="125" y2="124"/>
+                </g>
+
+                <rect x="111" y="150" width="38" height="9" rx="2" fill="#64748b"/>
+                <rect id="stopcock-handle" x="127" y="142" width="6" height="25" rx="2" fill="#38bdf8"/>
+                <polygon points="126,159 134,159 131.5,174 128.5,174" fill="#cbd5e1"/>
+
+                <ellipse id="pendant-drop" cx="130" cy="176" rx="0" ry="0" fill="#bae6fd" opacity="0.92"/>
+                <g id="drop-layer"></g>
+
+                <g id="flask-group">
+                  <g clip-path="url(#flaskClip)">
+                    <rect id="flask-liquid-rect" x="55" y="272" width="150" height="34" fill="#e2e8f0" opacity="0.72"/>
+                    <ellipse id="plume-ellipse" cx="130" cy="275" rx="0" ry="0" fill="#f472b6" opacity="0"/>
+                    <g id="ppt-layer" opacity="0">
+                      <circle cx="96" cy="291" r="1.6" fill="#f8fafc"/>
+                      <circle cx="114" cy="294" r="1.4" fill="#f8fafc"/>
+                      <circle cx="132" cy="289" r="1.8" fill="#f8fafc"/>
+                      <circle cx="151" cy="293" r="1.5" fill="#f8fafc"/>
+                      <circle cx="168" cy="290" r="1.3" fill="#f8fafc"/>
+                    </g>
+                    <ellipse id="ripple-ring" cx="130" cy="272" rx="0" ry="0" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0"/>
+                  </g>
+                  <path d="M112 246 L148 246 L198 293 Q201 299 191 299 L69 299 Q59 299 62 293 Z" fill="none" stroke="#f1f5f9" stroke-width="2.2"/>
+                  <path d="M112 246 L148 246 L198 293 Q201 299 191 299 L69 299 Q59 299 62 293 Z" fill="url(#glassShine)" pointer-events="none"/>
+                  <rect x="115" y="229" width="30" height="19" fill="#0b1120" fill-opacity="0.45" stroke="#f1f5f9" stroke-width="2"/>
+                  <ellipse cx="130" cy="229" rx="16" ry="3.5" fill="none" stroke="#f1f5f9" stroke-width="1.6"/>
+                </g>
+              </svg>
+            </div>
+
+            <div class="metrics" id="metrics-2d">
+              <div class="metric"><div class="k">Volume Added</div><div class="v" id="m-vol">0.00 mL</div></div>
+              <div class="metric"><div class="k">Equivalence Est.</div><div class="v" id="m-eq">0.00 mL</div></div>
+              <div class="metric"><div class="k">Assay / Purity</div><div class="v" id="m-purity">0.0%</div></div>
+              <div class="metric"><div class="k">Endpoint State</div><div class="v" id="m-state" style="font-size:0.88rem;">Start</div></div>
+            </div>
+          </div>
+
+          <!-- 3D STAGE -->
+          <div class="stage-3d" id="stage-3d">
+            <div class="viewport-3d" id="viewport-3d">
+              <canvas id="three-canvas"></canvas>
+              <div class="hud-3d">
+                <div class="hud-group">
+                  <button class="hud-btn active" onclick="setCamPreset('full', this)">Full Rig</button>
+                  <button class="hud-btn" onclick="setCamPreset('burette', this)">Burette Scale</button>
+                  <button class="hud-btn" onclick="setCamPreset('flask', this)">Whole Flask</button>
+                </div>
+                <div class="hud-group">
+                  <button class="hud-btn active" id="stir-toggle" onclick="toggleStir(this)">Stirrer: ON</button>
+                  <button class="hud-btn" id="orbit-toggle" onclick="toggleAutoOrbit(this)">Auto-Cam: OFF</button>
+                </div>
+              </div>
+              <div class="meniscus-strip">
+                <span class="swatch"><span class="swatch-dot" id="swatch-low"></span>Initial</span>
+                <span class="swatch"><span class="swatch-dot" id="swatch-end"></span>Endpoint</span>
+                <span id="meniscus-readout">Meniscus: 0.00 mL (Bottom)</span>
+              </div>
+            </div>
+            <div class="metrics-row-3d" id="metrics-3d-slot"></div>
+          </div>
+
+          <div class="slider-row">
+            <span style="font-size:0.78rem;color:var(--muted);">0 mL</span>
+            <input type="range" id="vol-slider" min="0" max="50" step="0.05" value="0" oninput="setVolume(parseFloat(this.value), false)" />
+            <span id="slider-max-lbl" style="font-size:0.78rem;color:var(--muted);">50 mL</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn" onclick="addVol(0.05)">+0.05 mL (1 Drop)</button>
+            <button class="btn" onclick="addVol(0.5)">+0.5 mL (10 Drops)</button>
+            <button class="btn" onclick="addVol(2)">+2 mL</button>
+            <button class="btn" id="auto-btn" onclick="toggleAutoDrop()">Auto-Drop</button>
+            <button class="btn btn-primary" onclick="jumpToEndpoint()">Jump to Endpoint</button>
+            <button class="btn" onclick="resetBench()">Reset</button>
+          </div>
+
+          <div class="status ok" id="endpoint-banner">Indicator ready. Add titrant dropwise to observe color transition.</div>
+        </div>
+
+        <div class="card">
+          <h2>3. Audit Report &amp; Double-Check Note</h2>
+          <div class="mono" id="report-box"></div>
+          <button class="copy-btn" onclick="copyReport(this)">Copy Double-Check Note</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Xlare &bull; B.Pharm Volumetric Titration Studio &bull; Bentley &amp; Driver &bull; Vogel &bull; Beckett &amp; Stenlake &bull; Indian Pharmacopoeia
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const CATALOG = {
+      'Acid-Base': {
+        presets: [
+          {
+            id: 'nh4cl', label: 'Assay: Ammonium chloride (Acid-Base)',
+            titrant: '0.1 M NaOH (standardized)', analyte: 'Ammonium chloride (NH4Cl)',
+            sampleMg: 250, norm: 0.1, factor: 5.349, indicator: 'Methyl red / Formaldehyde method',
+            colorLow: '#ef4444', colorEnd: '#f59e0b', colorOver: '#d97706', eqCurveMid: 12, ppt: false,
+            std: 'Standardize NaOH against KHP or oxalic acid before use.',
+            indRange: 'Neutralized formaldehyde + methyl red/phenolphthalein shift.',
+            theory: 'Ammonium chloride is a weak-acid salt; neutralized formaldehyde releases stoichiometric HCl for titration with standardized NaOH.',
+            trap: 'CO2 absorption in NaOH causes carbonate error; always boil and cool water, and run a blank titration.',
+            eq: '4NH4Cl + 6HCHO -> (CH2)6N4 + 4HCl + 6H2O ;  HCl + NaOH -> NaCl + H2O',
+            points: ['Formaldehyde must be neutralized first.', 'Blank correction is essential for accurate % assay.', 'Store NaOH in tight polythene/stoppered bottles.'],
+            steps: ['Accurately weigh NH4Cl and dissolve in CO2-free water.', 'Neutralize formaldehyde and transfer into flask.', 'Rinse and fill burette with NaOH; read meniscus at eye level.', 'Titrate dropwise near endpoint with swirling.']
+          },
+          {
+            id: 'hcl-naoh', label: 'Standardization: HCl vs NaOH',
+            titrant: '0.1 N NaOH', analyte: 'Hydrochloric acid (HCl)',
+            sampleMg: 365, norm: 0.1, factor: 3.646, indicator: 'Phenolphthalein (pH 8.2–10.0)',
+            colorLow: '#dbeafe', colorEnd: '#f472b6', colorOver: '#be185d', eqCurveMid: 7, ppt: false,
+            std: 'Primary standard: anhydrous Na2CO3 or KHP.',
+            indRange: 'Colorless (pH < 8.2) -> faint pale pink (pH 8.2–10.0).',
+            theory: 'Strong acid–strong base neutralization produces a sharp equivalence jump across pH 3.5–10.5.',
+            trap: 'Parallax error on meniscus and pink color fading from dissolved CO2.',
+            eq: 'HCl + NaOH -> NaCl + H2O',
+            points: ['White tile under flask helps spot faint pink.', 'Check burette tip for hanging drop before reading.'],
+            steps: ['Pipette HCl into flask and add phenolphthalein.', 'Adjust burette meniscus to zero.', 'Titrate to pale pink persisting for 30 seconds.']
+          }
+        ]
+      },
+      'Redox (Permanganometry)': {
+        presets: [
+          {
+            id: 'h2o2', label: 'Assay: Hydrogen peroxide (KMnO4)',
+            titrant: '0.02 M KMnO4 (0.1 N)', analyte: 'Hydrogen peroxide (H2O2)',
+            sampleMg: 300, norm: 0.02, factor: 1.701, indicator: 'Self-indicating (KMnO4 permanent pale pink)',
+            colorLow: '#e2e8f0', colorEnd: '#f472b6', colorOver: '#9d174d', eqCurveMid: 6.5, ppt: false,
+            std: 'Standardize against sodium oxalate (Na2C2O4) in warm H2SO4.',
+            indRange: 'Colorless (Mn2+) -> faint persistent pink (excess MnO4-).',
+            theory: 'In acidic H2SO4 medium, KMnO4 oxidizes H2O2 to molecular oxygen while reducing to colorless Mn2+.',
+            trap: 'Never use HCl (Cl- gets oxidized to Cl2); avoid rubber/organic contact with KMnO4.',
+            eq: '2KMnO4 + 5H2O2 + 3H2SO4 -> 2MnSO4 + 5O2 + 8H2O + K2SO4',
+            points: ['Read upper meniscus on dark KMnO4 solutions.', 'Store KMnO4 in amber bottles away from light.'],
+            steps: ['Dilute H2O2 accurately and acidify with dilute H2SO4.', 'Charge burette with KMnO4 and expel air bubbles.', 'Titrate until pale pink persists for 30 seconds.']
+          }
+        ]
+      },
+      'Redox (Cerimetry)': {
+        presets: [
+          {
+            id: 'feso4-ce', label: 'Assay: Ferrous sulphate (Cerimetry)',
+            titrant: '0.1 N Ceric ammonium sulphate', analyte: 'Ferrous sulphate (FeSO4·7H2O)',
+            sampleMg: 500, norm: 0.1, factor: 27.80, indicator: 'Ferroin (orthophenanthroline)',
+            colorLow: '#38bdf8', colorEnd: '#60a5fa', colorOver: '#2563eb', eqCurveMid: 5.5, ppt: false,
+            std: 'Standardize against arsenic trioxide or Mohr salt.',
+            indRange: 'Red-orange Fe(II)-ferroin -> pale blue Ce(IV) complex.',
+            theory: 'Ce(IV) acts as a single-electron oxidant converting Fe(II) to Fe(III) with high formal potential.',
+            trap: 'Insufficient acid causes hydrolysis and precipitation of basic ceric salts.',
+            eq: 'Ce4+ + Fe2+ -> Ce3+ + Fe3+',
+            points: ['More stable than KMnO4 in Cl- containing media.', 'Single-electron stoichiometry simplifies factor checks.'],
+            steps: ['Dissolve FeSO4 in dilute H2SO4 and add ferroin.', 'Titrate slowly with standardized Ce(IV) to sharp color shift.']
+          }
+        ]
+      },
+      'Redox (Iodometry & Iodimetry)': {
+        presets: [
+          {
+            id: 'cuso4-iodo', label: 'Assay: Copper sulphate (Iodometry)',
+            titrant: '0.1 N Sodium thiosulphate', analyte: 'Copper sulphate + excess KI',
+            sampleMg: 250, norm: 0.1, factor: 24.97, indicator: 'Starch solution (added near endpoint)',
+            colorLow: '#b45309', colorEnd: '#f1f5f9', colorOver: '#e2e8f0', eqCurveMid: 6, ppt: true,
+            std: 'Standardize Na2S2O3 against K2Cr2O7 or KIO3.',
+            indRange: 'Deep blue-black starch-I2 -> colorless/white CuI.',
+            theory: 'Indirect redox assay: Cu2+ oxidizes I- to stoichiometric I2, which is titrated with Na2S2O3.',
+            trap: 'Adding starch too early locks I2 inside amylose helices; add only at pale straw-yellow.',
+            eq: '2Cu2+ + 4I- -> 2CuI + I2 ;  2S2O3(2-) + I2 -> S4O6(2-) + 2I-',
+            points: ['Keep flask covered to minimize I2 volatilization.', 'Use freshly prepared starch mucilage.'],
+            steps: ['Acidify CuSO4, add excess KI, and allow reaction.', 'Titrate with Na2S2O3 until straw-yellow.', 'Add starch mucilage and finish dropwise to endpoint.']
+          },
+          {
+            id: 'kio3-ki', label: 'Purity: Potassium iodate & iodine in KI',
+            titrant: '0.1 N Sodium thiosulphate', analyte: 'KIO3 / I2 in KI system',
+            sampleMg: 200, norm: 0.1, factor: 3.567, indicator: 'Starch mucilage',
+            colorLow: '#92400e', colorEnd: '#f1f5f9', colorOver: '#e2e8f0', eqCurveMid: 6, ppt: false,
+            std: 'Standardize thiosulphate before assay.',
+            indRange: 'Blue-black -> clear/colorless.',
+            theory: 'Iodate reacts with excess iodide under acidic conditions to liberate equivalent iodine.',
+            trap: 'Loss of volatile I2 during standing lowers apparent purity.',
+            eq: 'IO3- + 5I- + 6H+ -> 3I2 + 3H2O',
+            points: ['Supports IP purity verification for iodide/iodate salts.'],
+            steps: ['Dissolve sample with excess KI and acid.', 'Titrate with Na2S2O3, adding starch near fade point.']
+          }
+        ]
+      },
+      'Non-Aqueous': {
+        presets: [
+          {
+            id: 'na-benzoate', label: 'Assay: Sodium benzoate (Non-Aqueous)',
+            titrant: '0.1 N Perchloric acid (HClO4)', analyte: 'Sodium benzoate in glacial acetic acid',
+            sampleMg: 250, norm: 0.1, factor: 14.41, indicator: 'Crystal violet / Oracet blue B',
+            colorLow: '#7c3aed', colorEnd: '#10b981', colorOver: '#059669', eqCurveMid: 6.5, ppt: false,
+            std: 'Standardize HClO4 against potassium hydrogen phthalate (KHP).',
+            indRange: 'Violet -> blue-green / emerald transition.',
+            theory: 'Weakly basic carboxylate salts are titrated in aprotic/glacial acetic acid using perchloric acid.',
+            trap: 'Trace water competes for protons and flattens the endpoint; keep glassware dry.',
+            eq: 'C6H5COONa + HClO4 -> C6H5COOH + NaClO4',
+            points: ['Apply temperature coefficient correction if lab temp differs.', 'Handle HClO4 with PPE.'],
+            steps: ['Dissolve sodium benzoate in anhydrous glacial acetic acid.', 'Add crystal violet and titrate dropwise with 0.1 N HClO4.']
+          }
+        ]
+      },
+      'Precipitation': {
+        presets: [
+          {
+            id: 'nacl-volhard', label: 'Assay: Sodium chloride (Modified Volhard)',
+            titrant: '0.1 N Ammonium thiocyanate (NH4SCN)', analyte: 'NaCl + excess AgNO3 (back-titration)',
+            sampleMg: 200, norm: 0.1, factor: 5.844, indicator: 'Ferric ammonium sulphate (Fe3+)',
+            colorLow: '#e2e8f0', colorEnd: '#dc2626', colorOver: '#991b1b', eqCurveMid: 5, ppt: true,
+            std: 'Standardize NH4SCN against standard AgNO3.',
+            indRange: 'Colorless/white ppt -> persistent reddish-brown [Fe(SCN)]2+.',
+            theory: 'Back-titration: excess AgNO3 precipitates AgCl; residual Ag+ is titrated with NH4SCN.',
+            trap: 'AgCl is more soluble than AgSCN; shield or filter AgCl (e.g., nitrobenzene) before back-titration.',
+            eq: 'Ag+ + Cl- -> AgCl(s) ;  Ag+ + SCN- -> AgSCN(s) ;  Fe3+ + SCN- -> [Fe(SCN)]2+',
+            points: ['Run in HNO3 medium.', 'Track both AgNO3 added and NH4SCN consumed.'],
+            steps: ['Add known excess AgNO3 to NaCl in HNO3.', 'Add nitrobenzene (or filter AgCl) and shake.', 'Add ferric alum and titrate residual Ag+ with NH4SCN.']
+          }
+        ]
+      },
+      'Complexometric': {
+        presets: [
+          {
+            id: 'ca-gluconate', label: 'Assay: Calcium gluconate (EDTA)',
+            titrant: '0.05 M Disodium EDTA', analyte: 'Calcium gluconate (pH 10–12 buffer)',
+            sampleMg: 500, norm: 0.05, factor: 22.42, indicator: 'Eriochrome Black T / Calcon / Murexide',
+            colorLow: '#e11d48', colorEnd: '#2563eb', colorOver: '#1d4ed8', eqCurveMid: 10, ppt: false,
+            std: 'Standardize EDTA against primary CaCO3 or ZnSO4.',
+            indRange: 'Wine-red/pink metal-indicator -> pure blue/violet endpoint.',
+            theory: 'EDTA chelates Ca2+ in a 1:1 complex; indicator shifts once free indicator is released.',
+            trap: 'pH drift and interfering metal ions distort endpoints; use masking/demasking agents as required.',
+            eq: 'M-Indicator + EDTA -> M-EDTA + Indicator (free)',
+            points: ['Warm gently if needed for dissolution.', 'Verify buffer pH before starting.'],
+            steps: ['Dissolve calcium gluconate, buffer pH, and add indicator.', 'Titrate with standardized EDTA to persistent endpoint.']
+          },
+          {
+            id: 'mgso4-edta', label: 'Assay: Magnesium sulphate (EDTA)',
+            titrant: '0.05 M Disodium EDTA', analyte: 'Magnesium sulphate (pH 10 NH3 buffer)',
+            sampleMg: 300, norm: 0.05, factor: 12.32, indicator: 'Eriochrome Black T (EBT)',
+            colorLow: '#be123c', colorEnd: '#0284c7', colorOver: '#0369a1', eqCurveMid: 10, ppt: false,
+            std: 'Standardize EDTA against standard divalent solution.',
+            indRange: 'Wine-red Mg-EBT -> clear sky-blue free EBT.',
+            theory: 'Complexometric chelation at pH 10 using ammonia–ammonium chloride buffer.',
+            trap: 'EBT solutions degrade on storage; prepare fresh.',
+            eq: 'Mg2+ + H2Y(2-) -> [MgY](2-) + 2H+',
+            points: ['Slow kinetics near endpoint—swirl thoroughly between drops.'],
+            steps: ['Buffer MgSO4 to pH 10 and add EBT indicator.', 'Titrate with EDTA until pure blue remains.']
+          }
+        ]
+      }
+    };
+
+    const TITRANTS = Object.values(CATALOG).flatMap(c => c.presets.map(p => p.titrant));
+    const ANALYTES = Object.values(CATALOG).flatMap(c => c.presets.map(p => p.analyte));
+    const INDICATORS = Object.values(CATALOG).flatMap(c => c.presets.map(p => p.indicator));
+
+    const FLASK_BOT_Y = -1.42;
+    const FLASK_CONE_TOP_Y = -0.24;
+    const FLASK_BOT_R = 1.14;
+    const FLASK_TOP_R = 0.31;
+
+    function flaskInnerRadiusAt(y) {
+      const t = Math.max(0, Math.min(1, (y - FLASK_BOT_Y) / (FLASK_CONE_TOP_Y - FLASK_BOT_Y)));
+      return FLASK_BOT_R + (FLASK_TOP_R - FLASK_BOT_R) * t;
+    }
+
+    let viewMode = '2d';
+    let currentVol = 0, eqVol = 20, pendingDrops = 0, autoDrop = false, autoAccum = 0;
+    let swirlEnergy = 0, plumeAlpha = 0, rippleT = 0, activeRipple = false;
+    let pendantGrowth = 0, fallingDrops = [], lastFrame = performance.now();
+
+    // 3D state
+    let threeReady = false, stirOn = true, autoOrbit = false, stirAngle = 0, plume3D = 0, ripple3D = 0;
+    let pendant3D = 0, drops3D = [], pptGroup = null, streamMesh = null;
+    let scene, camera, renderer, buretteLiq, meniscusRing, stopcockGroup, pendantMesh;
+    let flaskLiquidMesh, flaskSurfaceMesh, flaskLiquidMat, plumeMesh, rippleMesh, stirBar;
+    let camTarget = new THREE.Vector3(0, 1.35, 0);
+    let isDragging = false, prevX = 0, prevY = 0, spherical = { theta: 0.38, phi: 1.32, radius: 9.4 };
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('mode-2d').classList.toggle('active', mode === '2d');
+      document.getElementById('mode-3d').classList.toggle('active', mode === '3d');
+      document.getElementById('stage-2d').classList.toggle('hidden', mode === '3d');
+      document.getElementById('stage-3d').classList.toggle('active', mode === '3d');
+
+      const metricsEl = document.querySelector('.metrics');
+      const slot3D = document.getElementById('metrics-3d-slot');
+      const stage2D = document.getElementById('stage-2d');
+      if (mode === '3d') {
+        slot3D.appendChild(metricsEl);
+        document.getElementById('mode-sub').textContent = '3D studio lab with curved cyclorama bay, magnetic stirrer pad, full conical flask framing, and orbit camera.';
+        if (!threeReady) initThree();
+        resizeThree();
+      } else {
+        stage2D.appendChild(metricsEl);
+        document.getElementById('mode-sub').textContent = 'Classic 2D SVG bench with swelling drops, ripples, plume mixing, and meniscus tracking.';
+      }
+      recompute();
+    }
+
+    function makeStudioBackdropTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 512;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(512, 230, 40, 512, 260, 620);
+      grad.addColorStop(0, '#1e335c');
+      grad.addColorStop(0.52, '#0d172c');
+      grad.addColorStop(1, '#050913');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 2;
+      for (let x = 64; x < c.width; x += 128) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
+      }
+
+      const band = ctx.createLinearGradient(0, 140, 0, 340);
+      band.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      band.addColorStop(0.5, 'rgba(56, 189, 248, 0.07)');
+      band.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = band;
+      ctx.fillRect(0, 140, c.width, 200);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeContactShadowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 14, 128, 128, 122);
+      g.addColorStop(0, 'rgba(2, 6, 23, 0.72)');
+      g.addColorStop(0.55, 'rgba(2, 6, 23, 0.28)');
+      g.addColorStop(1, 'rgba(2, 6, 23, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeBuretteScaleTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 1024;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.fillRect(108, 0, 26, c.height);
+      ctx.strokeStyle = 'rgba(248,250,252,0.92)';
+      ctx.fillStyle = 'rgba(248,250,252,0.96)';
+      ctx.textAlign = 'left';
+      for (let tenths = 0; tenths <= 500; tenths++) {
+        const ml = tenths / 10;
+        const y = 44 + (ml / 50) * 936;
+        const isMajor = tenths % 50 === 0;
+        const isHalf = tenths % 10 === 0;
+        if (!isHalf && tenths % 5 !== 0) continue;
+        ctx.lineWidth = isMajor ? 4 : (isHalf ? 2.5 : 1.4);
+        ctx.beginPath();
+        ctx.moveTo(155, y);
+        ctx.lineTo(isMajor ? 262 : (isHalf ? 228 : 202), y);
+        ctx.stroke();
+        if (isMajor) {
+          ctx.font = 'bold 28px monospace';
+          ctx.fillText(`${ml}`, 272, y + 9);
+        }
+      }
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('50 mL  TD 20°C  A', 155, 28);
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeFlaskLabelTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = 'rgba(248,250,252,0.78)';
+      ctx.fillStyle = 'rgba(248,250,252,0.9)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(112, 46, 288, 152);
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText('XLARE 250 mL', 132, 96);
+      ctx.font = '22px monospace';
+      ctx.fillText('BORO 3.3  ±0.5%', 132, 138);
+      ctx.beginPath();
+      ctx.moveTo(132, 170); ctx.lineTo(378, 170); ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function buildFlaskLiquidGeometry(height) {
+      const h = Math.max(0.18, Math.min(0.92, height));
+      const topY = FLASK_BOT_Y + h;
+      const topR = flaskInnerRadiusAt(topY) - 0.025;
+      const botR = FLASK_BOT_R - 0.04;
+      return new THREE.LatheGeometry([
+        new THREE.Vector2(0.001, 0),
+        new THREE.Vector2(botR, 0),
+        new THREE.Vector2(topR, h),
+        new THREE.Vector2(0.001, h)
+      ], 36);
+    }
+
+    function initThree() {
+      const canvas = document.getElementById('three-canvas');
+      const wrap = document.getElementById('viewport-3d');
+      const badge = document.getElementById('webgl-badge');
+      if (!window.THREE) { badge.textContent = '3D Engine: Unavailable'; return; }
+      try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); }
+      catch (e) { badge.textContent = '3D Engine: Fallback'; return; }
+
+      threeReady = true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      resizeThree();
+      badge.textContent = '3D Engine: WebGL Active';
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050913);
+      scene.fog = new THREE.FogExp2(0x050913, 0.028);
+
+      camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / Math.max(1, wrap.clientHeight), 0.1, 60);
+
+      // Curved studio cyclorama dome
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(24, 36, 24),
+        new THREE.MeshBasicMaterial({ map: makeStudioBackdropTexture(), side: THREE.BackSide, depthWrite: false })
+      );
+      scene.add(dome);
+
+      // Subtle recessed light pilasters
+      const pilasterMat = new THREE.MeshStandardMaterial({ color: 0x111c33, roughness: 0.45, metalness: 0.35 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 });
+      [-4.6, 4.6].forEach((px) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.26, 9.5, 0.35), pilasterMat);
+        p.position.set(px, 2.4, -4.4);
+        scene.add(p);
+        const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 8.6), glowMat);
+        strip.position.set(px + (px < 0 ? 0.14 : -0.14), 2.4, -4.21);
+        scene.add(strip);
+      });
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.8));
+      const overhead = new THREE.DirectionalLight(0xffffff, 1.65);
+      overhead.position.set(3.5, 9.5, 5.5);
+      scene.add(overhead);
+      const benchLight = new THREE.PointLight(0x38bdf8, 1.15, 13);
+      benchLight.position.set(-2.2, 2.2, 3.2);
+      scene.add(benchLight);
+      const rimLight = new THREE.DirectionalLight(0x818cf8, 0.75);
+      rimLight.position.set(-6, 4, -5);
+      scene.add(rimLight);
+
+      // Studio benchtop & ceramic titration pad
+      const benchTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(7.2, 7.4, 0.38, 48),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.42, metalness: 0.25 })
+      );
+      benchTop.scale.set(1.25, 1, 0.72);
+      benchTop.position.set(0, -1.82, -0.35);
+      scene.add(benchTop);
+
+      const tile = new THREE.Mesh(
+        new THREE.BoxGeometry(4.2, 0.12, 3.3),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.16, metalness: 0.04 })
+      );
+      tile.position.set(0, -1.59, 0);
+      scene.add(tile);
+
+      // Soft contact shadow
+      const shadowTex = makeContactShadowTexture();
+      const standShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.5, 2.9),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      );
+      standShadow.rotation.x = -Math.PI / 2;
+      standShadow.position.set(-0.55, -1.52, -0.05);
+      scene.add(standShadow);
+
+      // Magnetic stirrer pad + dial
+      const stirrer = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.36, 1.42, 0.11, 36),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.6 })
+      );
+      stirrer.position.set(0, -1.48, 0);
+      scene.add(stirrer);
+
+      const dial = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.06, 18),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.4 })
+      );
+      dial.position.set(1.08, -1.43, 0.85);
+      scene.add(dial);
+
+      // Retort stand + clamp
+      const steel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.84, roughness: 0.22 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 2.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.5 }));
+      base.position.set(-0.6, -1.64, -0.1);
+      scene.add(base);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 6.4, 18), steel);
+      rod.position.set(-1.62, 1.55, -0.2);
+      scene.add(rod);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.13, 0.17), steel);
+      arm.position.set(-0.92, 2.48, -0.1);
+      scene.add(arm);
+      const clampCollar = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.036, 12, 24), steel);
+      clampCollar.rotation.x = Math.PI / 2;
+      clampCollar.position.set(0, 2.48, 0);
+      scene.add(clampCollar);
+
+      // Burette
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.24, roughness: 0.05, clearcoat: 1 });
+      const burettePts = [
+        new THREE.Vector2(0.015, 0.62), new THREE.Vector2(0.052, 0.94),
+        new THREE.Vector2(0.11, 1.04), new THREE.Vector2(0.185, 1.16),
+        new THREE.Vector2(0.185, 5.22), new THREE.Vector2(0.255, 5.32), new THREE.Vector2(0.255, 5.38)
+      ];
+      scene.add(new THREE.Mesh(new THREE.LatheGeometry(burettePts, 32), glassMat));
+
+      const scaleOverlay = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.191, 0.191, 4.02, 32, 1, true),
+        new THREE.MeshBasicMaterial({ map: makeBuretteScaleTexture(), transparent: true, depthWrite: false })
+      );
+      scaleOverlay.position.set(0, 3.19, 0);
+      scene.add(scaleOverlay);
+
+      buretteLiq = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.162, 0.162, 3.85, 24),
+        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, roughness: 0.12 })
+      );
+      buretteLiq.position.set(0, 3.12, 0);
+      scene.add(buretteLiq);
+
+      meniscusRing = new THREE.Mesh(new THREE.TorusGeometry(0.164, 0.015, 10, 24), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+      meniscusRing.rotation.x = Math.PI / 2;
+      meniscusRing.position.set(0, 5.04, 0);
+      scene.add(meniscusRing);
+
+      stopcockGroup = new THREE.Group();
+      stopcockGroup.position.set(0, 1.12, 0);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.44, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+      barrel.rotation.z = Math.PI / 2;
+      stopcockGroup.add(barrel);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.56, 0.07), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 }));
+      handle.position.set(0.24, 0.14, 0);
+      stopcockGroup.add(handle);
+      scene.add(stopcockGroup);
+
+      streamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.011, 1.48, 10), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0 }));
+      streamMesh.position.set(0, -0.06, 0);
+      scene.add(streamMesh);
+
+      pendantMesh = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 14), new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.92 }));
+      pendantMesh.position.set(0, 0.58, 0);
+      pendantMesh.scale.setScalar(0.001);
+      scene.add(pendantMesh);
+
+      // Full conical flask
+      const flaskPts = [
+        new THREE.Vector2(0.01, -1.46), new THREE.Vector2(1.22, -1.46),
+        new THREE.Vector2(1.25, -1.34), new THREE.Vector2(0.36, -0.16),
+        new THREE.Vector2(0.36, 0.36), new THREE.Vector2(0.45, 0.42)
+      ];
+      scene.add(new THREE.Mesh(new THREE.LatheGeometry(flaskPts, 40), glassMat));
+
+      const flaskLabel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.95, 1.18, 0.54, 32, 1, true, -0.85, 1.7),
+        new THREE.MeshBasicMaterial({ map: makeFlaskLabelTexture(), transparent: true, depthWrite: false })
+      );
+      flaskLabel.position.set(0, -1.14, 0.04);
+      scene.add(flaskLabel);
+
+      flaskLiquidMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.78, roughness: 0.14 });
+      flaskLiquidMesh = new THREE.Mesh(buildFlaskLiquidGeometry(0.58), flaskLiquidMat);
+      flaskLiquidMesh.position.set(0, FLASK_BOT_Y, 0);
+      scene.add(flaskLiquidMesh);
+
+      flaskSurfaceMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(flaskInnerRadiusAt(FLASK_BOT_Y + 0.58) - 0.025, 32),
+        new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.42 })
+      );
+      flaskSurfaceMesh.rotation.x = -Math.PI / 2;
+      flaskSurfaceMesh.position.set(0, FLASK_BOT_Y + 0.58, 0);
+      scene.add(flaskSurfaceMesh);
+
+      plumeMesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0 }));
+      plumeMesh.position.set(0, -0.78, 0);
+      scene.add(plumeMesh);
+
+      rippleMesh = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.17, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0 }));
+      rippleMesh.rotation.x = -Math.PI / 2;
+      rippleMesh.position.set(0, -0.82, 0);
+      scene.add(rippleMesh);
+
+      stirBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.36, 6, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+      stirBar.rotation.z = Math.PI / 2;
+      stirBar.position.set(0, -1.36, 0);
+      scene.add(stirBar);
+
+      pptGroup = new THREE.Group();
+      const pptGeo = new THREE.SphereGeometry(0.03, 8, 8);
+      const pptMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+      for (let i = 0; i < 28; i++) {
+        const m = new THREE.Mesh(pptGeo, pptMat);
+        const ang = (i / 28) * Math.PI * 2;
+        const r = 0.18 + (i % 5) * 0.17;
+        m.position.set(Math.cos(ang) * r, -1.38 + (i % 3) * 0.03, Math.sin(ang) * r);
+        pptGroup.add(m);
+      }
+      pptGroup.visible = !!getActivePreset().ppt;
+      scene.add(pptGroup);
+
+      canvas.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => isDragging = false);
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        spherical.theta -= (e.clientX - prevX) * 0.008;
+        spherical.phi = Math.max(0.45, Math.min(1.52, spherical.phi + (e.clientY - prevY) * 0.007));
+        prevX = e.clientX; prevY = e.clientY;
+      });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        spherical.radius = Math.max(3.8, Math.min(13.5, spherical.radius + e.deltaY * 0.004));
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeThree);
+      recompute();
+    }
+
+    function resizeThree() {
+      const wrap = document.getElementById('viewport-3d');
+      if (!renderer || !camera || !wrap) return;
+      const w = wrap.clientWidth, h = Math.max(1, wrap.clientHeight);
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    function setCamPreset(name, btn) {
+      document.querySelectorAll('.hud-3d .hud-group:first-child .hud-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (name === 'full') { camTarget.set(0, 1.35, 0); spherical.radius = 9.4; spherical.phi = 1.32; }
+      if (name === 'burette') { camTarget.set(0, 3.18, 0); spherical.radius = 4.6; spherical.phi = 1.46; }
+      if (name === 'flask') { camTarget.set(0, -0.52, 0); spherical.radius = 6.2; spherical.phi = 1.24; }
+    }
+
+    function toggleStir(btn) { stirOn = !stirOn; btn.classList.toggle('active', stirOn); btn.textContent = `Stirrer: ${stirOn ? 'ON' : 'OFF'}`; }
+    function toggleAutoOrbit(btn) { autoOrbit = !autoOrbit; btn.classList.toggle('active', autoOrbit); btn.textContent = `Auto-Cam: ${autoOrbit ? 'ON' : 'OFF'}`; }
+
+    function initSelectors() {
+      const typeSel = document.getElementById('sel-type');
+      Object.keys(CATALOG).forEach(k => {
+        const o = document.createElement('option'); o.value = k; o.textContent = k; typeSel.appendChild(o);
+      });
+      [
+        ['sel-titrant', [...new Set(TITRANTS)]],
+        ['sel-analyte', [...new Set(ANALYTES)]],
+        ['sel-indicator', [...new Set(INDICATORS)]]
+      ].forEach(([id, arr]) => {
+        const el = document.getElementById(id);
+        arr.forEach(v => { const o = document.createElement('option'); o.textContent = v; el.appendChild(o); });
+      });
+
+      const bar = document.getElementById('preset-bar');
+      Object.entries(CATALOG).forEach(([typeName, obj]) => {
+        obj.presets.forEach(p => {
+          const btn = document.createElement('button');
+          btn.className = 'preset-btn';
+          btn.textContent = p.label.replace(/^Assay:\s*|^Standardization:\s*|^Purity:\s*/i, '');
+          btn.onclick = () => {
+            typeSel.value = typeName; onTypeChange();
+            document.getElementById('sel-preset').value = p.id; onPresetChange();
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+          };
+          bar.appendChild(btn);
+        });
+      });
+      onTypeChange();
+    }
+
+    function onTypeChange() {
+      const typeName = document.getElementById('sel-type').value;
+      const pSel = document.getElementById('sel-preset');
+      pSel.innerHTML = '';
+      CATALOG[typeName].presets.forEach(p => {
+        const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; pSel.appendChild(o);
+      });
+      onPresetChange();
+    }
+
+    function getActivePreset() {
+      const typeName = document.getElementById('sel-type').value;
+      const pid = document.getElementById('sel-preset').value;
+      return CATALOG[typeName].presets.find(p => p.id === pid) || CATALOG[typeName].presets[0];
+    }
+
+    function onPresetChange() {
+      const p = getActivePreset();
+      document.getElementById('sel-titrant').value = p.titrant;
+      document.getElementById('sel-analyte').value = p.analyte;
+      document.getElementById('inp-norm').value = p.norm;
+      document.getElementById('inp-sample-mg').value = p.sampleMg;
+      document.getElementById('inp-factor').value = p.factor;
+      document.getElementById('sel-indicator').value = p.indicator;
+      document.getElementById('swatch-low').style.background = p.colorLow;
+      document.getElementById('swatch-end').style.background = p.colorEnd;
+
+      document.getElementById('theory-text').textContent = p.theory;
+      document.getElementById('eq-text').textContent = p.eq;
+      document.getElementById('std-text').textContent = p.std;
+      document.getElementById('ind-range-text').textContent = p.indRange;
+      document.getElementById('trap-text').textContent = 'Lab Trap: ' + p.trap;
+      document.getElementById('key-points-list').innerHTML = p.points.map(pt => `<li>${pt}</li>`).join('');
+      document.getElementById('steps-list').innerHTML = p.steps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('ppt-layer').setAttribute('opacity', p.ppt ? '0.65' : '0');
+      if (pptGroup) pptGroup.visible = !!p.ppt;
+
+      resetBench();
+    }
+
+    function toggleAutoDrop() {
+      autoDrop = !autoDrop;
+      const btn = document.getElementById('auto-btn');
+      btn.classList.toggle('active-toggle', autoDrop);
+      btn.textContent = autoDrop ? 'Stop Auto-Drop' : 'Auto-Drop';
+    }
+
+    function resetBench() {
+      autoDrop = false;
+      document.getElementById('auto-btn').classList.remove('active-toggle');
+      document.getElementById('auto-btn').textContent = 'Auto-Drop';
+      pendingDrops = 0; fallingDrops = []; pendantGrowth = 0; swirlEnergy = 0; plumeAlpha = 0;
+      pendant3D = 0; plume3D = 0; ripple3D = 0;
+      drops3D.forEach(d => scene && scene.remove(d.mesh));
+      drops3D = [];
+      setVolume(0, false);
+    }
+
+    function addVol(delta) {
+      const maxV = parseFloat(document.getElementById('vol-slider').max);
+      const next = Math.min(maxV, +(currentVol + delta).toFixed(2));
+      const actual = Math.max(0, next - currentVol);
+      if (actual > 0) {
+        pendingDrops = Math.min(45, pendingDrops + Math.max(1, Math.round(actual / 0.05)));
+        swirlEnergy = Math.min(1, swirlEnergy + 0.65);
+      }
+      setVolume(next, false);
+    }
+
+    function jumpToEndpoint() {
+      const target = +eqVol.toFixed(2);
+      pendingDrops = Math.min(20, pendingDrops + 6);
+      swirlEnergy = 1;
+      setVolume(target, false);
+    }
+
+    function setVolume(v, fromSlider) {
+      currentVol = Math.max(0, v);
+      if (!fromSlider) document.getElementById('vol-slider').value = currentVol;
+      recompute();
+    }
+
+    function recompute() {
+      const p = getActivePreset();
+      const norm = Math.max(0.001, parseFloat(document.getElementById('inp-norm').value) || 0.1);
+      const sampleMg = Math.max(1, parseFloat(document.getElementById('inp-sample-mg').value) || 250);
+      const factor = Math.max(0.01, parseFloat(document.getElementById('inp-factor').value) || 1);
+
+      eqVol = (sampleMg * 0.98) / (norm * factor);
+      const maxSlider = Math.max(50, Math.ceil((eqVol * 1.5) / 10) * 10);
+      const slider = document.getElementById('vol-slider');
+      slider.max = maxSlider;
+      document.getElementById('slider-max-lbl').textContent = maxSlider + ' mL';
+
+      const fracUsed = Math.min(1, currentVol / maxSlider);
+      const liqH = Math.max(4, 126 * (1 - fracUsed));
+      const menY = 20 + (126 - liqH);
+      document.getElementById('burette-liquid').setAttribute('y', menY.toFixed(1));
+      document.getElementById('burette-liquid').setAttribute('height', liqH.toFixed(1));
+      document.getElementById('meniscus-path').setAttribute('d', `M122 ${menY.toFixed(1)} Q130 ${(menY + 4.5).toFixed(1)} 138 ${menY.toFixed(1)}`);
+
+      const ratio = currentVol / Math.max(0.01, eqVol);
+      const flaskRect = document.getElementById('flask-liquid-rect');
+      const plume = document.getElementById('plume-ellipse');
+      const banner = document.getElementById('endpoint-banner');
+
+      let stateText = 'Initial / Pre-EQ', bannerClass = 'status ok',
+          bannerMsg = 'Below equivalence. Use +0.05 mL dropwise or Auto-Drop near endpoint.',
+          hex = p.colorLow, opacity = 0.72, plumeHex = p.colorEnd;
+
+      if (ratio >= 0.85 && ratio < 0.96) {
+        hex = p.colorEnd; opacity = 0.46;
+        stateText = 'Near Endpoint'; bannerClass = 'status warn';
+        bannerMsg = 'Approaching equivalence — switch to 0.05 mL dropwise additions.';
+      } else if (ratio >= 0.96 && ratio <= 1.06) {
+        hex = p.colorEnd; opacity = 0.9; plumeHex = p.colorOver;
+        stateText = 'Endpoint Reached';
+        bannerMsg = 'Endpoint zone reached! Confirm persistence for 30s and record blank-corrected titre.';
+      } else if (ratio > 1.06) {
+        hex = p.colorOver; opacity = 0.94; plumeHex = p.colorOver;
+        stateText = 'Overshot'; bannerClass = 'status danger';
+        bannerMsg = 'Overshot past equivalence! Re-run titration or re-check sample weight/normality.';
+      }
+
+      flaskRect.setAttribute('fill', hex);
+      flaskRect.setAttribute('opacity', String(opacity));
+      plume.setAttribute('fill', plumeHex);
+
+      if (threeReady) {
+        const h3 = Math.max(0.12, 3.85 * (1 - fracUsed));
+        buretteLiq.scale.y = h3 / 3.85;
+        buretteLiq.position.y = 1.2 + h3 / 2;
+        meniscusRing.position.y = 1.2 + h3;
+
+        const liqHeight = 0.56 + fracUsed * 0.34;
+        flaskLiquidMesh.geometry.dispose();
+        flaskLiquidMesh.geometry = buildFlaskLiquidGeometry(liqHeight);
+        const surfY = FLASK_BOT_Y + liqHeight;
+        flaskSurfaceMesh.geometry.dispose();
+        flaskSurfaceMesh.geometry = new THREE.CircleGeometry(flaskInnerRadiusAt(surfY) - 0.025, 32);
+        flaskSurfaceMesh.position.y = surfY;
+        rippleMesh.position.y = surfY + 0.015;
+        plumeMesh.position.y = surfY - 0.08;
+
+        flaskLiquidMat.color.set(hex);
+        flaskLiquidMat.opacity = opacity;
+        flaskSurfaceMesh.material.color.set(hex);
+        plumeMesh.material.color.set(plumeHex);
+      }
+
+      const assayMg = currentVol * norm * factor;
+      const purityPct = (assayMg / sampleMg) * 100;
+      const isKMnO4 = p.id === 'h2o2';
+      document.getElementById('meniscus-readout').textContent = `Meniscus: ${currentVol.toFixed(2)} mL (${isKMnO4 ? 'Upper' : 'Bottom'})`;
+      document.getElementById('m-vol').textContent = currentVol.toFixed(2) + ' mL';
+      document.getElementById('m-eq').textContent = eqVol.toFixed(2) + ' mL';
+      document.getElementById('m-purity').textContent = purityPct.toFixed(1) + '%';
+      document.getElementById('m-state').textContent = stateText;
+      banner.className = bannerClass; banner.textContent = bannerMsg;
+
+      drawCurve(maxSlider, eqVol, currentVol, p.eqCurveMid);
+      document.getElementById('report-box').textContent =
+`Method: ${p.label}
+Analyte: ${document.getElementById('sel-analyte').value} | Titrant: ${document.getElementById('sel-titrant').value} (${norm} N/M)
+Indicator: ${document.getElementById('sel-indicator').value}
+Sample: ${sampleMg} mg | Factor: ${factor} mg/mL
+Titre Added: ${currentVol.toFixed(2)} mL (Est. EQ: ${eqVol.toFixed(2)} mL)
+Calculated Assay: ${assayMg.toFixed(2)} mg (${purityPct.toFixed(1)}%) | Status: ${stateText}`;
+    }
+
+    function stepAnimation(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (autoDrop) {
+        autoAccum += dt;
+        const interval = Math.abs(currentVol - eqVol) < 2.2 ? 0.42 : 0.24;
+        if (autoAccum >= interval) {
+          autoAccum = 0;
+          const maxV = parseFloat(document.getElementById('vol-slider').max);
+          if (currentVol < maxV) addVol(0.05);
+          else toggleAutoDrop();
+        }
+      }
+
+      const activeFlow = pendingDrops > 0 || autoDrop;
+
+      if (viewMode === '2d') {
+        const handle = document.getElementById('stopcock-handle');
+        const angle = activeFlow ? (autoDrop ? 38 : 54) : 0;
+        handle.setAttribute('transform', `rotate(${angle} 130 154)`);
+
+        const pendant = document.getElementById('pendant-drop');
+        if (activeFlow) {
+          pendantGrowth = Math.min(1, pendantGrowth + dt * 4.8);
+          pendant.setAttribute('rx', (3.2 * pendantGrowth).toFixed(2));
+          pendant.setAttribute('ry', (5.4 * pendantGrowth).toFixed(2));
+          if (pendantGrowth >= 1 && pendingDrops > 0) {
+            pendingDrops--; pendantGrowth = 0.15;
+            fallingDrops.push({ y: 179, vy: 120 });
+          }
+        } else {
+          pendantGrowth = Math.max(0, pendantGrowth - dt * 5);
+          pendant.setAttribute('rx', (3.2 * pendantGrowth).toFixed(2));
+          pendant.setAttribute('ry', (5.4 * pendantGrowth).toFixed(2));
+        }
+
+        const dropLayer = document.getElementById('drop-layer');
+        const nextDrops = [];
+        let html = '';
+        for (const d of fallingDrops) {
+          d.vy += 980 * dt; d.y += d.vy * dt;
+          if (d.y >= 272) {
+            activeRipple = true; rippleT = 0; plumeAlpha = 0.65;
+            swirlEnergy = Math.min(1, swirlEnergy + 0.25);
+          } else {
+            html += `<ellipse cx="130" cy="${d.y.toFixed(1)}" rx="3.1" ry="4.5" fill="#bae6fd" opacity="0.92"/>`;
+            nextDrops.push(d);
+          }
+        }
+        fallingDrops = nextDrops;
+        dropLayer.innerHTML = html;
+
+        const ripple = document.getElementById('ripple-ring');
+        if (activeRipple) {
+          rippleT += dt * 2.8;
+          if (rippleT >= 1) { activeRipple = false; ripple.setAttribute('opacity', '0'); }
+          else {
+            ripple.setAttribute('rx', (6 + rippleT * 36).toFixed(1));
+            ripple.setAttribute('ry', (1.5 + rippleT * 5.5).toFixed(1));
+            ripple.setAttribute('opacity', ((1 - rippleT) * 0.75).toFixed(2));
+          }
+        }
+
+        const plume = document.getElementById('plume-ellipse');
+        if (plumeAlpha > 0.01) {
+          plumeAlpha = Math.max(0, plumeAlpha - dt * 0.85);
+          const spread = 1 + (0.65 - plumeAlpha) * 28;
+          plume.setAttribute('rx', (8 + spread).toFixed(1));
+          plume.setAttribute('ry', (5 + spread * 0.45).toFixed(1));
+          plume.setAttribute('opacity', (plumeAlpha * 0.65).toFixed(2));
+        } else plume.setAttribute('opacity', '0');
+
+        const flaskGroup = document.getElementById('flask-group');
+        if (swirlEnergy > 0.01) {
+          const phase = now * 0.019;
+          const dx = Math.sin(phase) * 3.4 * swirlEnergy;
+          const rot = Math.sin(phase) * 1.3 * swirlEnergy;
+          flaskGroup.setAttribute('transform', `translate(${dx.toFixed(2)} 0) rotate(${rot.toFixed(2)} 130 278)`);
+          swirlEnergy = Math.max(0, swirlEnergy - dt * 0.75);
+        } else flaskGroup.setAttribute('transform', '');
+      } else if (threeReady) {
+        stopcockGroup.rotation.x += ((activeFlow ? 0.9 : 0) - stopcockGroup.rotation.x) * 0.16;
+        streamMesh.material.opacity += ((pendingDrops > 12 ? 0.45 : 0) - streamMesh.material.opacity) * 0.2;
+
+        if (activeFlow) {
+          pendant3D = Math.min(1, pendant3D + dt * 5.4);
+          if (pendant3D >= 1 && pendingDrops > 0) {
+            pendingDrops--; pendant3D = 0.2;
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 12), new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.9 }));
+            m.position.set(0, 0.54, 0);
+            scene.add(m);
+            drops3D.push({ mesh: m, vy: 2.3 });
+          }
+        } else pendant3D = Math.max(0, pendant3D - dt * 5);
+        pendantMesh.scale.setScalar(Math.max(0.001, pendant3D));
+
+        const surfY = flaskSurfaceMesh.position.y;
+        const next3D = [];
+        for (const d of drops3D) {
+          d.vy += 15 * dt; d.mesh.position.y -= d.vy * dt;
+          if (d.mesh.position.y <= surfY) {
+            scene.remove(d.mesh); ripple3D = 0.22; plume3D = 1;
+          } else next3D.push(d);
+        }
+        drops3D = next3D;
+
+        if (ripple3D > 0) {
+          ripple3D += dt * 4.6;
+          rippleMesh.scale.setScalar(ripple3D);
+          rippleMesh.material.opacity = Math.max(0, 0.8 - ripple3D * 0.22);
+          if (ripple3D > 3.2) { ripple3D = 0; rippleMesh.material.opacity = 0; }
+        }
+        if (plume3D > 0) {
+          plume3D = Math.max(0, plume3D - dt * 1.35);
+          plumeMesh.scale.setScalar(0.6 + (1 - plume3D) * 1.8);
+          plumeMesh.material.opacity = plume3D * 0.45;
+        }
+        if (stirOn) { stirAngle += dt * 15; stirBar.rotation.y = stirAngle; }
+        if (autoOrbit) spherical.theta += dt * 0.35;
+
+        const x = camTarget.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+        const y = camTarget.y + spherical.radius * Math.cos(spherical.phi);
+        const z = camTarget.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+        camera.position.lerp(new THREE.Vector3(x, y, z), 0.12);
+        camera.lookAt(camTarget);
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(stepAnimation);
+    }
+
+    function drawCurve(maxV, eqV, curV, midVal) {
+      const svg = document.getElementById('curve-svg');
+      const padL = 38, padR = 16, padT = 14, padB = 26;
+      const w = 460 - padL - padR, h = 190 - padT - padB;
+      const pts = [];
+      for (let i = 0; i <= 60; i++) {
+        const v = (i / 60) * maxV;
+        const sig = 1 / (1 + Math.exp(-(v - eqV) * (12 / Math.max(2, eqV * 0.35))));
+        const yVal = 0.15 + 0.8 * sig + (midVal > 10 ? 0.05 : 0);
+        pts.push(`${(padL + (v / maxV) * w).toFixed(1)},${(padT + (1 - Math.min(1, yVal)) * h).toFixed(1)}`);
+      }
+      const curX = padL + (Math.min(curV, maxV) / maxV) * w;
+      const eqX = padL + (Math.min(eqV, maxV) / maxV) * w;
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#475569" stroke-width="1.2"/>
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#475569" stroke-width="1.2"/>
+        <line x1="${eqX.toFixed(1)}" y1="${padT}" x2="${eqX.toFixed(1)}" y2="${padT + h}" stroke="#4ade80" stroke-dasharray="4 3" stroke-width="1.2"/>
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="${pts.join(' ')}"/>
+        <line x1="${curX.toFixed(1)}" y1="${padT}" x2="${curX.toFixed(1)}" y2="${padT + h}" stroke="#fbbf24" stroke-width="1.8"/>
+        <text x="${padL + w / 2}" y="183" fill="#94a3b8" font-size="10" text-anchor="middle">Volume Added (mL) — Green: Est. EQ, Amber: Current</text>
+      `;
+    }
+
+    function copyReport(btn) {
+      navigator.clipboard.writeText(document.getElementById('report-box').textContent).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    document.querySelectorAll('.subtab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('sub-' + btn.dataset.sub).classList.add('active');
+      });
+    });
+
+    initSelectors();
+    requestAnimationFrame(stepAnimation);
+  </script>
+</body>
+</html>
