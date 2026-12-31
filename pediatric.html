@@ -3,281 +3,607 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pediatric Dose Calculator</title>
+  <title>Pediatric Dose Calculator | Xlare</title>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --input-bg: #0f172a;
-      --border: #334155;
+      --card-inner: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --border: #334155;
       --accent: #38bdf8;
-      --warn: #fbbf24;
-      --ok: #34d399;
+      --accent-hover: #0ea5e9;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-text: #4ade80;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-text: #fbbf24;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-text: #f87171;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      padding: 24px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      padding: 20px 16px 48px;
     }
 
-    .wrap {
-      max-width: 820px;
+    .container {
+      max-width: 780px;
       margin: 0 auto;
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-    }
-
-    .subtitle {
-      margin: 0 0 20px;
-      color: var(--muted);
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
       font-size: 0.92rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    header {
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
     }
 
+    .safety-banner {
+      background: var(--warn-bg);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      margin: 16px 0 22px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 620px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Card */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .panel h2 {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+    .panel-desc {
+      color: var(--muted);
+      font-size: 0.86rem;
       margin-bottom: 18px;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 14px;
     }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
 
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.85rem;
+    .field label {
+      display: block;
+      font-size: 0.82rem;
       color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
     }
-
-    input {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
+    .field input, .field select {
+      width: 100%;
+      background: var(--card-inner);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
       font-size: 0.95rem;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
     }
 
-    input:focus {
-      outline: 2px solid var(--accent);
-      border-color: transparent;
-    }
-
-    .actions {
+    .btn-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
+      flex-wrap: wrap;
+      margin-top: 18px;
     }
-
-    button {
+    .btn {
       padding: 10px 16px;
       border-radius: 8px;
-      border: none;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.92rem;
+      border: none;
     }
-
     .btn-primary {
       background: var(--accent);
       color: #082f49;
     }
-
+    .btn-primary:hover { background: var(--accent-hover); }
     .btn-secondary {
-      background: #334155;
-      color: var(--text);
-    }
-
-    .result-box {
-      background: var(--input-bg);
+      background: transparent;
+      color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
     }
+    .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
 
-    .result-title {
+    /* Output */
+    .result-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .result-box.show { display: block; }
+
+    .result-main {
+      font-size: 1.35rem;
       font-weight: 700;
       color: var(--accent);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
-
-    .badge-warn {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--warn);
-    }
-
-    .badge-ok {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(52, 211, 153, 0.16);
-      color: var(--ok);
-    }
-
-    .error {
-      color: #f87171;
-      font-weight: 600;
-      margin-top: 10px;
-    }
-
-    .rules-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .mini {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-    }
-
-    .mini strong {
-      display: block;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .note {
-      font-size: 0.82rem;
+    .result-detail {
+      font-size: 0.88rem;
       color: var(--muted);
-      margin-top: 14px;
+      margin-bottom: 8px;
+    }
+    .formula-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .status {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+    .status.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .status.danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .copy-note-btn {
+      margin-top: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-note-btn:hover { background: rgba(56, 189, 248, 0.22); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 28px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Pediatric Dose Calculator</h1>
-    <p class="subtitle">Weight-based (mg/kg with caps), Mosteller BSA, classical dispensing rules, and suspension volume.</p>
+  <div class="container">
+    <a class="back-link" href="index.html">&larr; Back to Xlare Home</a>
 
-    <form id="doseForm" class="card">
-      <div class="grid">
-        <label>
-          Weight (kg)
-          <input type="number" step="any" id="weightKg" value="18" required />
-        </label>
-        <label>
-          Height (cm) — for BSA
-          <input type="number" step="any" id="heightCm" value="110" required />
-        </label>
-        <label>
-          Target Dose (mg/kg)
-          <input type="number" step="any" id="mgPerKg" value="15" required />
-        </label>
-        <label>
-          Doses per Day
-          <input type="number" step="1" min="1" id="dosesPerDay" value="4" />
-        </label>
-        <label>
-          Max Single Dose (mg, optional)
-          <input type="number" step="any" id="maxSingleMg" value="1000" />
-        </label>
-        <label>
-          Max Daily Dose (mg, optional)
-          <input type="number" step="any" id="maxDailyMg" value="4000" />
-        </label>
-        <label>
-          Adult Dose (mg) — for BSA &amp; rules
-          <input type="number" step="any" id="adultDoseMg" value="500" required />
-        </label>
-        <label>
-          Reference BSA (m²)
-          <input type="number" step="any" id="refBsa" value="1.73" required />
-        </label>
-        <label>
-          Age (years) — Young's rule
-          <input type="number" step="any" id="ageYears" value="5" />
-        </label>
-        <label>
-          Age (months) — Fried's rule
-          <input type="number" step="any" id="ageMonths" value="14" />
-        </label>
-        <label>
-          Suspension Strength (mg)
-          <input type="number" step="any" id="strengthMg" value="120" />
-        </label>
-        <label>
-          Per Volume (mL)
-          <input type="number" step="any" id="perMl" value="5" />
-        </label>
-      </div>
+    <header>
+      <span class="badge">Project 02 &bull; Academic Verification</span>
+      <h1>Pediatric Dose Calculator</h1>
+      <p class="subtitle">Weight-based liquid dosing, B.Pharm syllabus age/weight rules, daily max checks, and tablet-split math.</p>
+    </header>
 
-      <div class="actions">
-        <button type="submit" class="btn-primary">Calculate Doses</button>
-        <button type="button" id="resetBtn" class="btn-secondary">Reset Defaults</button>
-      </div>
-      <div id="errorMsg" class="error"></div>
-    </form>
-
-    <div id="results" class="card" style="display:none;">
-      <div class="result-box">
-        <div class="result-title">1. Weight-Based Dose (mg/kg)</div>
-        <div id="kgSummary"></div>
-        <div id="kgBadge"></div>
-      </div>
-
-      <div class="result-box">
-        <div class="result-title">2. Liquid Dispensing Volume</div>
-        <div id="volSummary"></div>
-      </div>
-
-      <div class="result-box">
-        <div class="result-title">3. Body Surface Area (Mosteller)</div>
-        <div id="bsaSummary"></div>
-      </div>
-
-      <div class="result-box">
-        <div class="result-title">4. Classical Dispensing Rules (Exam / Viva Comparison)</div>
-        <div class="rules-grid">
-          <div class="mini"><strong>Clark's Rule</strong><span id="clarkOut"></span></div>
-          <div class="mini"><strong>Young's Rule</strong><span id="youngOut"></span></div>
-          <div class="mini"><strong>Fried's Rule</strong><span id="friedOut"></span></div>
-        </div>
-      </div>
-
-      <p class="note">
-        For exam and practice reference only: classical age/weight rules are not a substitute for current pediatric monographs, renal/hepatic adjustments, or clinical verification.
-      </p>
+    <div class="safety-banner">
+      <strong>Academic &amp; Double-Check Use Only:</strong> Always verify the prescribed drug monograph, salt form, organ function, and formulation strength before administration. Never treat a rule-of-thumb formula as a clinical order.
     </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="weight">Weight (mg/kg)</button>
+      <button class="tab-btn" data-tab="syllabus">Syllabus Rules</button>
+      <button class="tab-btn" data-tab="max">Daily Max Check</button>
+      <button class="tab-btn" data-tab="split">Tablet Split</button>
+    </div>
+
+    <div class="card">
+      <!-- TAB 1: Weight-Based Liquid Dose -->
+      <section id="tab-weight" class="panel active">
+        <h2>Weight-Based Dose (mg/kg &rarr; mL)</h2>
+        <p class="panel-desc">Calculate a single pediatric dose in mg and the liquid volume to draw from a syrup/suspension.</p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="w-kg">Child Weight (kg)</label>
+            <input type="number" id="w-kg" step="0.1" min="0" placeholder="e.g. 12" />
+          </div>
+          <div class="field">
+            <label for="w-dose">Prescribed Dose (mg/kg/dose)</label>
+            <input type="number" id="w-dose" step="0.1" min="0" placeholder="e.g. 15" />
+          </div>
+          <div class="field">
+            <label for="w-conc-mg">Syrup Strength (mg) — optional</label>
+            <input type="number" id="w-conc-mg" step="0.1" min="0" placeholder="e.g. 120" />
+          </div>
+          <div class="field">
+            <label for="w-conc-ml">Per Volume (mL) — optional</label>
+            <input type="number" id="w-conc-ml" step="0.1" min="0" placeholder="e.g. 5" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcWeight()">Calculate Dose</button>
+          <button class="btn btn-secondary" onclick="resetPanel('tab-weight', 'res-weight')">Clear</button>
+        </div>
+
+        <div id="res-weight" class="result-box"></div>
+      </section>
+
+      <!-- TAB 2: B.Pharm Syllabus Rules -->
+      <section id="tab-syllabus" class="panel">
+        <h2>B.Pharm Syllabus Pediatric Rules</h2>
+        <p class="panel-desc">Standard Pharmaceutics formulas (SPPU/PCI) derived from an adult dose. Use for coursework and verification only.</p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="s-rule">Select Formula</label>
+            <select id="s-rule" onchange="toggleRuleInputs()">
+              <option value="young">Young's Rule (Age: 1–12 years)</option>
+              <option value="clark">Clark's Rule (By Weight in kg / lb)</option>
+              <option value="fried">Fried's Rule (Infants: Age in months)</option>
+              <option value="dilling">Dilling's Rule (Age: 4–20 years)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="s-adult">Adult Dose (mg)</label>
+            <input type="number" id="s-adult" step="0.1" min="0" placeholder="e.g. 500" />
+          </div>
+          <div class="field" id="wrap-age-yr">
+            <label for="s-age-yr">Child Age (years)</label>
+            <input type="number" id="s-age-yr" step="0.5" min="0" placeholder="e.g. 6" />
+          </div>
+          <div class="field" id="wrap-age-mo" style="display:none;">
+            <label for="s-age-mo">Infant Age (months)</label>
+            <input type="number" id="s-age-mo" step="1" min="0" placeholder="e.g. 8" />
+          </div>
+          <div class="field" id="wrap-wt-kg" style="display:none;">
+            <label for="s-wt-kg">Child Weight (kg)</label>
+            <input type="number" id="s-wt-kg" step="0.1" min="0" placeholder="e.g. 20" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcSyllabus()">Calculate Rule</button>
+          <button class="btn btn-secondary" onclick="resetPanel('tab-syllabus', 'res-syllabus')">Clear</button>
+        </div>
+
+        <div id="res-syllabus" class="result-box"></div>
+      </section>
+
+      <!-- TAB 3: Daily Max Check -->
+      <section id="tab-max" class="panel">
+        <h2>Daily Maximum Ceiling Check</h2>
+        <p class="panel-desc">Verify whether total daily mg exceeds the maximum recommended daily limit (mg/day or mg/kg/day).</p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="m-single">Single Dose (mg)</label>
+            <input type="number" id="m-single" step="0.1" min="0" placeholder="e.g. 250" />
+          </div>
+          <div class="field">
+            <label for="m-freq">Doses Per Day (frequency)</label>
+            <input type="number" id="m-freq" step="1" min="1" placeholder="e.g. 3 (for TID)" />
+          </div>
+          <div class="field">
+            <label for="m-max-total">Max Safe Daily Dose (mg/day)</label>
+            <input type="number" id="m-max-total" step="0.1" min="0" placeholder="e.g. 1000" />
+          </div>
+          <div class="field">
+            <label for="m-wt">Child Weight (kg) — optional</label>
+            <input type="number" id="m-wt" step="0.1" min="0" placeholder="Shows mg/kg/day" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcMax()">Check Daily Total</button>
+          <button class="btn btn-secondary" onclick="resetPanel('tab-max', 'res-max')">Clear</button>
+        </div>
+
+        <div id="res-max" class="result-box"></div>
+      </section>
+
+      <!-- TAB 4: Tablet Split Helper -->
+      <section id="tab-split" class="panel">
+        <h2>Tablet Split Helper</h2>
+        <p class="panel-desc">Convert an already-verified target dose (mg) into the fraction of a tablet you have on hand.</p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="t-target">Verified Target Dose (mg)</label>
+            <input type="number" id="t-target" step="0.1" min="0" placeholder="e.g. 250" />
+          </div>
+          <div class="field">
+            <label for="t-strength">Available Tablet Strength (mg)</label>
+            <input type="number" id="t-strength" step="0.1" min="0" placeholder="e.g. 500" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="calcSplit()">Calculate Fraction</button>
+          <button class="btn btn-secondary" onclick="resetPanel('tab-split', 'res-split')">Clear</button>
+        </div>
+
+        <div id="res-split" class="result-box"></div>
+      </section>
+    </div>
+
+    <footer>
+      Xlare &bull; Pharmaceutical Academic Tool Suite &bull; Verify all outputs against official monographs &amp; lab manuals.
+    </footer>
   </div>
 
   <script>
-    function numOrNull(id) {
-      const val = document.getElementById(id).value.trim();
-      if (val === "") return null;
-      const n = Number(val);
-      return Number.isFinite(n) ? n : NaN;
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function toggleRuleInputs() {
+      const rule = document.getElementById('s-rule').value;
+      document.getElementById('wrap-age-yr').style.display = (rule === 'young' || rule === 'dilling') ? 'block' : 'none';
+      document.getElementById('wrap-age-mo').style.display = (rule === 'fried') ? 'block' : 'none';
+      document.getElementById('wrap-wt-kg').style.display = (rule === 'clark') ? 'block' : 'none';
     }
 
-    function calculateAll(event) {
-      if (event) event.preventDefault();
-      const errEl = document.getElementById("errorMsg");
-      const resEl
+    function resetPanel(panelId, resId) {
+      document.querySelectorAll(`#${panelId} input`).forEach(i => i.value = '');
+      const box = document.getElementById(resId);
+      box.classList.remove('show');
+      box.innerHTML = '';
+    }
+
+    function copyNote(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    function renderResult(resId, html, noteText) {
+      const box = document.getElementById(resId);
+      const safeNote = noteText.replace(/`/g, '').replace(/"/g, '&quot;');
+      box.innerHTML = html + `<button class="copy-note-btn" onclick="copyNote('${safeNote.replace(/'/g, "\\'")}', this)">Copy Double-Check Note</button>`;
+      box.classList.add('show');
+    }
+
+    // 1. Weight-Based Calculator
+    function calcWeight() {
+      const wt = parseFloat(document.getElementById('w-kg').value);
+      const mgPerKg = parseFloat(document.getElementById('w-dose').value);
+      const concMg = parseFloat(document.getElementById('w-conc-mg').value);
+      const concMl = parseFloat(document.getElementById('w-conc-ml').value);
+
+      if (!(wt > 0) || !(mgPerKg > 0)) {
+        alert('Enter valid positive numbers for Child Weight (kg) and Dose (mg/kg/dose).');
+        return;
+      }
+
+      const doseMg = wt * mgPerKg;
+      let mainText = `${doseMg.toFixed(2)} mg / dose`;
+      let detail = `Weight ${wt} kg × ${mgPerKg} mg/kg = ${doseMg.toFixed(2)} mg per single dose.`;
+      let statusHtml = `<div class="status ok">Check the daily frequency (e.g. BD/TID) to ensure total daily mg does not exceed the drug's max limit.</div>`;
+
+      if (concMg > 0 && concMl > 0) {
+        const volMl = (doseMg * concMl) / concMg;
+        mainText += `  &bull;  ${volMl.toFixed(2)} mL`;
+        detail += ` At ${concMg} mg / ${concMl} mL, draw ${volMl.toFixed(2)} mL.`;
+        if (volMl > 15) {
+          statusHtml = `<div class="status warn">Volume is over 15 mL for a single pediatric dose — double-check concentration (mg/mL) and units.</div>`;
+        }
+      }
+
+      const note = `Xlare Double-Check (Weight-Based): ${wt} kg x ${mgPerKg} mg/kg = ${doseMg.toFixed(2)} mg/dose` +
+        (concMg > 0 && concMl > 0 ? ` | Volume: ${((doseMg * concMl) / concMg).toFixed(2)} mL (${concMg} mg/${concMl} mL)` : '');
+
+      renderResult('res-weight', `
+        <div class="result-main">${mainText}</div>
+        <div class="formula-tag">Dose (mg) = Weight (kg) &times; Dose (mg/kg)</div>
+        <div class="result-detail">${detail}</div>
+        ${statusHtml}
+      `, note);
+    }
+
+    // 2. Syllabus Rules Calculator
+    function calcSyllabus() {
+      const rule = document.getElementById('s-rule').value;
+      const adult = parseFloat(document.getElementById('s-adult').value);
+
+      if (!(adult > 0)) {
+        alert('Enter a valid positive Adult Dose (mg).');
+        return;
+      }
+
+      let dose = 0, formula = '', label = '', warn = '';
+
+      if (rule === 'young') {
+        const age = parseFloat(document.getElementById('s-age-yr').value);
+        if (!(age >= 0)) { alert('Enter a valid Child Age (years).'); return; }
+        dose = (age / (age + 12)) * adult;
+        formula = `Child Dose = [Age / (Age + 12)] × Adult Dose`;
+        label = `Young's Rule (${age} yr)`;
+        if (age < 1 || age > 12) warn = `<div class="status warn">Young's rule is typically used for ages 1–12 years. Verify age range.</div>`;
+      } else if (rule === 'clark') {
+        const wtKg = parseFloat(document.getElementById('s-wt-kg').value);
+        if (!(wtKg > 0)) { alert('Enter a valid Child Weight (kg).'); return; }
+        dose = (wtKg / 70) * adult;
+        formula = `Child Dose = (Weight in kg / 70) × Adult Dose`;
+        label = `Clark's Rule (${wtKg} kg)`;
+      } else if (rule === 'fried') {
+        const mo = parseFloat(document.getElementById('s-age-mo').value);
+        if (!(mo >= 0)) { alert('Enter a valid Infant Age (months).'); return; }
+        dose = (mo / 150) * adult;
+        formula = `Infant Dose = (Age in months / 150) × Adult Dose`;
+        label = `Fried's Rule (${mo} mo)`;
+        if (mo > 24) warn = `<div class="status warn">Fried's rule is intended for infants (under 1–2 years). Consider Young's or weight-based dosing.</div>`;
+      } else if (rule === 'dilling') {
+        const age = parseFloat(document.getElementById('s-age-yr').value);
+        if (!(age >= 0)) { alert('Enter a valid Child Age (years).'); return; }
+        dose = (age / 20) * adult;
+        formula = `Child Dose = (Age in years / 20) × Adult Dose`;
+        label = `Dilling's Rule (${age} yr)`;
+        if (age < 4 || age > 20) warn = `<div class="status warn">Dilling's rule is typically applied to ages 4–20 years.</div>`;
+      }
+
+      const note = `Xlare Double-Check (${label}): ${dose.toFixed(2)} mg (Adult dose: ${adult} mg)`;
+
+      renderResult('res-syllabus', `
+        <div class="result-main">${dose.toFixed(2)} mg</div>
+        <div class="formula-tag">${formula}</div>
+        <div class="result-detail">${label} based on an adult dose of ${adult} mg.</div>
+        ${warn || `<div class="status ok">Academic rule-of-thumb only — modern clinical dosing prefers mg/kg or BSA protocols.</div>`}
+      `, note);
+    }
+
+    // 3. Daily Max Check
+    function calcMax() {
+      const single = parseFloat(document.getElementById('m-single').value);
+      const freq = parseFloat(document.getElementById('m-freq').value);
+      const maxTotal = parseFloat(document.getElementById('m-max-total').value);
+      const wt = parseFloat(document.getElementById('m-wt').value);
+
+      if (!(single > 0) || !(freq > 0) || !(maxTotal > 0)) {
+        alert('Enter valid positive numbers for Single Dose, Frequency, and Max Safe Daily Dose.');
+        return;
+      }
+
+      const totalDay = single * freq;
+      const pct = (totalDay / maxTotal) * 100;
+      let wtInfo = (wt > 0) ? ` (${(totalDay / wt).toFixed(2)} mg/kg/day)` : '';
+      let statusHtml = '';
+
+      if (totalDay > maxTotal) {
+        statusHtml = `<div class="status danger">STOP: Total daily dose exceeds the ceiling by ${(totalDay - maxTotal).toFixed(2)} mg (${pct.toFixed(1)}% of max).</div>`;
+      } else if (pct >= 90) {
+        statusHtml = `<div class="status warn">Near limit: ${pct.toFixed(1)}% of max daily dose. Double-check interval and rounding.</div>`;
+      } else {
+        statusHtml = `<div class="status ok">Within ceiling: ${pct.toFixed(1)}% of the entered max daily limit.</div>`;
+      }
+
+      const note = `Xlare Double-Check (Daily Max): ${single} mg x ${freq}/day = ${totalDay.toFixed(2)} mg/day${wtInfo} vs max ${maxTotal} mg/day (${pct.toFixed(1)}%)`;
+
+      renderResult('res-max', `
+        <div class="result-main">${totalDay.toFixed(2)} mg / day</div>
+        <div class="formula-tag">Total Daily = Single Dose &times; Frequency</div>
+        <div class="result-detail">${single} mg &times; ${freq} doses/day = ${totalDay.toFixed(2)} mg/day${wtInfo}. Limit: ${maxTotal} mg/day.</div>
+        ${statusHtml}
+      `, note);
+    }
+
+    // 4. Tablet Split Helper
+    function calcSplit() {
+      const target = parseFloat(document.getElementById('t-target').value);
+      const strength = parseFloat(document.getElementById('t-strength').value);
+
+      if (!(target > 0) || !(strength > 0)) {
+        alert('Enter valid positive numbers for Target Dose (mg) and Tablet Strength (mg).');
+        return;
+      }
+
+      const tabs = target / strength;
+      let statusHtml = `<div class="status warn">Confirm tablet is scored &amp; safe to split. Never split ER, SR, XR, DR, or enteric-coated tablets.</div>`;
+
+      if (tabs > 3) {
+        statusHtml = `<div class="status danger">Over 3 tablets per dose (${tabs.toFixed(2)} tabs) — verify whether a stronger formulation or decimal error exists.</div>`;
+      } else if (Math.abs(tabs - Math.round(tabs)) < 0.001) {
+        statusHtml = `<div class="status ok">Whole tablet count (${Math.round(tabs)}). Always verify tablet strength before dispensing.</div>`;
+      }
+
+      const note = `Xlare Double-Check (Tablet Split): ${target} mg target / ${strength} mg tablet = ${tabs.toFixed(2)} tablet(s)`;
+
+      renderResult('res-split', `
+        <div class="result-main">${tabs.toFixed(2)} tablet(s)</div>
+        <div class="formula-tag">Tablets = Target Dose (mg) &divide; Tablet Strength (mg)</div>
+        <div class="result-detail">${target} mg &divide; ${strength} mg/tablet = ${tabs.toFixed(2)} tablets per single dose.</div>
+        ${statusHtml}
+      `, note);
+    }
+  </script>
+</body>
+</html>
