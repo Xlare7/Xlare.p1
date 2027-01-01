@@ -452,11 +452,11 @@
             </div>
             <div class="field">
               <label for="sel-titrant">Titrant (Burette)</label>
-              <select id="sel-titrant" onchange="recompute()"></select>
+              <select id="sel-titrant" disabled></select>
             </div>
             <div class="field">
               <label for="sel-analyte">Analyte / Titrand (Flask)</label>
-              <select id="sel-analyte" onchange="recompute()"></select>
+              <select id="sel-analyte" disabled></select>
             </div>
             <div class="field">
               <label for="inp-norm">Titrant Normality / Molarity (N or M)</label>
@@ -468,13 +468,19 @@
             </div>
             <div class="field">
               <label for="sel-indicator">Indicator</label>
-              <select id="sel-indicator" onchange="recompute()"></select>
+              <select id="sel-indicator" disabled></select>
             </div>
             <div class="field">
-              <label for="inp-factor">Equivalence Factor (mg per mL of 1N/1M)</label>
+              <label for="inp-factor">Equivalence Factor (mg per mL of titrant at preset strength)</label>
               <input type="number" id="inp-factor" step="0.01" min="0.01" value="5.35" oninput="recompute()" />
             </div>
+            <div class="field">
+              <label for="inp-blank">Blank Titre (mL)</label>
+              <input type="number" id="inp-blank" step="0.05" min="0" value="0" oninput="recompute()" />
+            </div>
           </div>
+          <button class="btn" id="exam-btn" onclick="toggleExam()">Practical Exam Mode: OFF</button>
+          <p class="card-sub" id="back-note" style="margin:8px 0 0"></p>
         </div>
 
         <div class="card">
@@ -506,7 +512,7 @@
           </div>
 
           <div id="sub-curve" class="subpanel">
-            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Response vs. burette volume added (green dashed = Est. EQ, amber = Current meniscus).</p>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">Illustrative curve shape (not calculated): response vs. volume added (green dashed = Est. EQ, amber = Current meniscus).</p>
             <svg id="curve-svg" viewBox="0 0 460 190" style="width:100%;background:var(--card-inner);border:1px solid var(--border);border-radius:10px;"></svg>
           </div>
         </div>
@@ -627,7 +633,7 @@
             <button class="btn" onclick="addVol(0.5)">+0.5 mL (10 Drops)</button>
             <button class="btn" onclick="addVol(2)">+2 mL</button>
             <button class="btn" id="auto-btn" onclick="toggleAutoDrop()">Auto-Drop</button>
-            <button class="btn btn-primary" onclick="jumpToEndpoint()">Jump to Endpoint</button>
+            <button class="btn btn-primary" id="jump-btn" onclick="jumpToEndpoint()">Jump to Endpoint</button>
             <button class="btn" onclick="resetBench()">Reset</button>
           </div>
 
@@ -668,7 +674,7 @@
           {
             id: 'hcl-naoh', label: 'Standardization: HCl vs NaOH',
             titrant: '0.1 N NaOH', analyte: 'Hydrochloric acid (HCl)',
-            sampleMg: 365, norm: 0.1, factor: 3.646, indicator: 'Phenolphthalein (pH 8.2–10.0)',
+            sampleMg: 73, norm: 0.1, factor: 3.646, indicator: 'Phenolphthalein (pH 8.2–10.0)',
             colorLow: '#dbeafe', colorEnd: '#f472b6', colorOver: '#be185d', eqCurveMid: 7, ppt: false,
             std: 'Primary standard: anhydrous Na2CO3 or KHP.',
             indRange: 'Colorless (pH < 8.2) -> faint pale pink (pH 8.2–10.0).',
@@ -685,7 +691,7 @@
           {
             id: 'h2o2', label: 'Assay: Hydrogen peroxide (KMnO4)',
             titrant: '0.02 M KMnO4 (0.1 N)', analyte: 'Hydrogen peroxide (H2O2)',
-            sampleMg: 300, norm: 0.02, factor: 1.701, indicator: 'Self-indicating (KMnO4 permanent pale pink)',
+            sampleMg: 35, norm: 0.02, factor: 1.701, indicator: 'Self-indicating (KMnO4 permanent pale pink)',
             colorLow: '#e2e8f0', colorEnd: '#f472b6', colorOver: '#9d174d', eqCurveMid: 6.5, ppt: false,
             std: 'Standardize against sodium oxalate (Na2C2O4) in warm H2SO4.',
             indRange: 'Colorless (Mn2+) -> faint persistent pink (excess MnO4-).',
@@ -703,7 +709,7 @@
             id: 'feso4-ce', label: 'Assay: Ferrous sulphate (Cerimetry)',
             titrant: '0.1 N Ceric ammonium sulphate', analyte: 'Ferrous sulphate (FeSO4·7H2O)',
             sampleMg: 500, norm: 0.1, factor: 27.80, indicator: 'Ferroin (orthophenanthroline)',
-            colorLow: '#38bdf8', colorEnd: '#60a5fa', colorOver: '#2563eb', eqCurveMid: 5.5, ppt: false,
+            colorLow: '#ef4444', colorEnd: '#7dd3fc', colorOver: '#38bdf8', eqCurveMid: 5.5, ppt: false,
             std: 'Standardize against arsenic trioxide or Mohr salt.',
             indRange: 'Red-orange Fe(II)-ferroin -> pale blue Ce(IV) complex.',
             theory: 'Ce(IV) acts as a single-electron oxidant converting Fe(II) to Fe(III) with high formal potential.',
@@ -718,9 +724,9 @@
         presets: [
           {
             id: 'cuso4-iodo', label: 'Assay: Copper sulphate (Iodometry)',
-            titrant: '0.1 N Sodium thiosulphate', analyte: 'Copper sulphate + excess KI',
+            titrant: '0.1 N Sodium thiosulphate', analyte: 'Copper sulphate (CuSO4·5H2O) + excess KI',
             sampleMg: 250, norm: 0.1, factor: 24.97, indicator: 'Starch solution (added near endpoint)',
-            colorLow: '#b45309', colorEnd: '#f1f5f9', colorOver: '#e2e8f0', eqCurveMid: 6, ppt: true,
+            colorLow: '#b45309', colorNear: '#1e1b4b', colorEnd: '#f1f5f9', colorOver: '#e2e8f0', eqCurveMid: 6, ppt: true,
             std: 'Standardize Na2S2O3 against K2Cr2O7 or KIO3.',
             indRange: 'Deep blue-black starch-I2 -> colorless/white CuI.',
             theory: 'Indirect redox assay: Cu2+ oxidizes I- to stoichiometric I2, which is titrated with Na2S2O3.',
@@ -732,8 +738,8 @@
           {
             id: 'kio3-ki', label: 'Purity: Potassium iodate & iodine in KI',
             titrant: '0.1 N Sodium thiosulphate', analyte: 'KIO3 / I2 in KI system',
-            sampleMg: 200, norm: 0.1, factor: 3.567, indicator: 'Starch mucilage',
-            colorLow: '#92400e', colorEnd: '#f1f5f9', colorOver: '#e2e8f0', eqCurveMid: 6, ppt: false,
+            sampleMg: 100, norm: 0.1, factor: 3.567, indicator: 'Starch mucilage',
+            colorLow: '#92400e', colorNear: '#1e1b4b', colorEnd: '#f1f5f9', colorOver: '#e2e8f0', eqCurveMid: 6, ppt: false,
             std: 'Standardize thiosulphate before assay.',
             indRange: 'Blue-black -> clear/colorless.',
             theory: 'Iodate reacts with excess iodide under acidic conditions to liberate equivalent iodine.',
@@ -766,7 +772,7 @@
           {
             id: 'nacl-volhard', label: 'Assay: Sodium chloride (Modified Volhard)',
             titrant: '0.1 N Ammonium thiocyanate (NH4SCN)', analyte: 'NaCl + excess AgNO3 (back-titration)',
-            sampleMg: 200, norm: 0.1, factor: 5.844, indicator: 'Ferric ammonium sulphate (Fe3+)',
+            sampleMg: 100, back: 50, norm: 0.1, factor: 5.844, indicator: 'Ferric ammonium sulphate (Fe3+)',
             colorLow: '#e2e8f0', colorEnd: '#dc2626', colorOver: '#991b1b', eqCurveMid: 5, ppt: true,
             std: 'Standardize NH4SCN against standard AgNO3.',
             indRange: 'Colorless/white ppt -> persistent reddish-brown [Fe(SCN)]2+.',
@@ -834,8 +840,16 @@
     let pendant3D = 0, drops3D = [], pptGroup = null, streamMesh = null;
     let scene, camera, renderer, buretteLiq, meniscusRing, stopcockGroup, pendantMesh;
     let flaskLiquidMesh, flaskSurfaceMesh, flaskLiquidMat, plumeMesh, rippleMesh, stirBar;
-    let camTarget = new THREE.Vector3(0, 1.35, 0);
+    let camTarget = window.THREE ? new THREE.Vector3(0, 1.35, 0) : null;
     let isDragging = false, prevX = 0, prevY = 0, spherical = { theta: 0.38, phi: 1.32, radius: 9.4 };
+
+    let examMode = false, purityTrue = 1;
+
+    function toggleExam() {
+      examMode = !examMode;
+      document.getElementById('exam-btn').textContent = 'Practical Exam Mode: ' + (examMode ? 'ON' : 'OFF');
+      resetBench();
+    }
 
     function setViewMode(mode) {
       viewMode = mode;
@@ -1205,6 +1219,7 @@
     function setCamPreset(name, btn) {
       document.querySelectorAll('.hud-3d .hud-group:first-child .hud-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      if (!camTarget) return;
       if (name === 'full') { camTarget.set(0, 1.35, 0); spherical.radius = 9.4; spherical.phi = 1.32; }
       if (name === 'burette') { camTarget.set(0, 3.18, 0); spherical.radius = 4.6; spherical.phi = 1.46; }
       if (name === 'flask') { camTarget.set(0, -0.52, 0); spherical.radius = 6.2; spherical.phi = 1.24; }
@@ -1294,6 +1309,7 @@
 
     function resetBench() {
       autoDrop = false;
+      purityTrue = 0.975 + Math.random() * 0.035;
       document.getElementById('auto-btn').classList.remove('active-toggle');
       document.getElementById('auto-btn').textContent = 'Auto-Drop';
       pendingDrops = 0; fallingDrops = []; pendantGrowth = 0; swirlEnergy = 0; plumeAlpha = 0;
@@ -1315,7 +1331,7 @@
     }
 
     function jumpToEndpoint() {
-      const target = +eqVol.toFixed(2);
+      const target = Math.round(eqVol * 20) / 20;
       pendingDrops = Math.min(20, pendingDrops + 6);
       swirlEnergy = 1;
       setVolume(target, false);
@@ -1333,11 +1349,16 @@
       const sampleMg = Math.max(1, parseFloat(document.getElementById('inp-sample-mg').value) || 250);
       const factor = Math.max(0.01, parseFloat(document.getElementById('inp-factor').value) || 1);
 
-      eqVol = (sampleMg * 0.98) / (norm * factor);
-      const maxSlider = Math.max(50, Math.ceil((eqVol * 1.5) / 10) * 10);
+      const blank = Math.max(0, parseFloat(document.getElementById('inp-blank').value) || 0);
+      const mgPerMl = factor * (norm / p.norm);   // factor is quoted at the preset strength
+      const pureMg = sampleMg * purityTrue;
+      // Back titration (Volhard): titre = what is left over from the excess AgNO3
+      eqVol = blank + (p.back ? Math.max(0, p.back * p.norm * factor / p.norm - pureMg) / mgPerMl : pureMg / mgPerMl);
+      const maxSlider = 50;   // a 50 mL burette
       const slider = document.getElementById('vol-slider');
       slider.max = maxSlider;
       document.getElementById('slider-max-lbl').textContent = maxSlider + ' mL';
+      document.getElementById('back-note').textContent = p.back ? `Back titration: ${p.back} mL of 0.1 N AgNO3 added first. NaCl = (AgNO3 taken - AgNO3 left over) x factor.` : '';
 
       const fracUsed = Math.min(1, currentVol / maxSlider);
       const liqH = Math.max(4, 126 * (1 - fracUsed));
@@ -1346,35 +1367,36 @@
       document.getElementById('burette-liquid').setAttribute('height', liqH.toFixed(1));
       document.getElementById('meniscus-path').setAttribute('d', `M122 ${menY.toFixed(1)} Q130 ${(menY + 4.5).toFixed(1)} 138 ${menY.toFixed(1)}`);
 
-      const ratio = currentVol / Math.max(0.01, eqVol);
+      const diff = currentVol - eqVol;
       const flaskRect = document.getElementById('flask-liquid-rect');
       const plume = document.getElementById('plume-ellipse');
       const banner = document.getElementById('endpoint-banner');
 
-      let stateText = 'Initial / Pre-EQ', bannerClass = 'status ok',
-          bannerMsg = 'Below equivalence. Use +0.05 mL dropwise or Auto-Drop near endpoint.',
+      let stateText = 'Before Endpoint', bannerClass = 'status ok',
+          bannerMsg = 'Add titrant and watch the flask.',
           hex = p.colorLow, opacity = 0.72, plumeHex = p.colorEnd;
 
-      if (ratio >= 0.85 && ratio < 0.96) {
-        hex = p.colorEnd; opacity = 0.46;
+      if (diff >= -2 && diff < -0.05) {
+        // bulk colour must NOT change yet; only a temporary flash where the drop lands
+        if (p.colorNear) { hex = p.colorNear; plumeHex = p.colorEnd; opacity = 0.85; }
         stateText = 'Near Endpoint'; bannerClass = 'status warn';
-        bannerMsg = 'Approaching equivalence — switch to 0.05 mL dropwise additions.';
-      } else if (ratio >= 0.96 && ratio <= 1.06) {
-        hex = p.colorEnd; opacity = 0.9; plumeHex = p.colorOver;
-        stateText = 'Endpoint Reached';
-        bannerMsg = 'Endpoint zone reached! Confirm persistence for 30s and record blank-corrected titre.';
-      } else if (ratio > 1.06) {
+        bannerMsg = p.colorNear ? 'Near the endpoint: starch added (blue-black). Go drop by drop.' : 'Colour flashes and fades: go drop by drop.';
+      } else if (diff >= -0.05 && diff <= 0.1) {
+        hex = p.colorEnd; opacity = 0.8; stateText = 'Endpoint Reached';
+        bannerMsg = 'Permanent colour change. Record the burette reading.';
+      } else if (diff > 0.1) {
         hex = p.colorOver; opacity = 0.94; plumeHex = p.colorOver;
         stateText = 'Overshot'; bannerClass = 'status danger';
-        bannerMsg = 'Overshot past equivalence! Re-run titration or re-check sample weight/normality.';
+        bannerMsg = 'Overshot the endpoint. Reset and repeat.';
       }
+      if (examMode) { stateText = '?'; bannerClass = 'status ok'; bannerMsg = 'Exam mode: judge the endpoint from the colour, then calculate % purity yourself.'; }
 
       flaskRect.setAttribute('fill', hex);
       flaskRect.setAttribute('opacity', String(opacity));
       plume.setAttribute('fill', plumeHex);
 
       if (threeReady) {
-        const h3 = Math.max(0.12, 3.85 * (1 - fracUsed));
+        const h3 = 3.827 - 3.675 * fracUsed;   // matches the printed scale marks
         buretteLiq.scale.y = h3 / 3.85;
         buretteLiq.position.y = 1.2 + h3 / 2;
         meniscusRing.position.y = 1.2 + h3;
@@ -1395,13 +1417,16 @@
         plumeMesh.material.color.set(plumeHex);
       }
 
-      const assayMg = currentVol * norm * factor;
+      const used = Math.max(0, currentVol - blank) * mgPerMl;
+      const assayMg = p.back ? Math.max(0, p.back * factor - used) : used;
       const purityPct = (assayMg / sampleMg) * 100;
       const isKMnO4 = p.id === 'h2o2';
       document.getElementById('meniscus-readout').textContent = `Meniscus: ${currentVol.toFixed(2)} mL (${isKMnO4 ? 'Upper' : 'Bottom'})`;
       document.getElementById('m-vol').textContent = currentVol.toFixed(2) + ' mL';
-      document.getElementById('m-eq').textContent = eqVol.toFixed(2) + ' mL';
-      document.getElementById('m-purity').textContent = purityPct.toFixed(1) + '%';
+      document.getElementById('m-eq').textContent = examMode ? 'Hidden' : eqVol.toFixed(2) + ' mL';
+      document.getElementById('m-purity').textContent = examMode ? 'Hidden' : purityPct.toFixed(1) + '%';
+      document.getElementById('jump-btn').style.display = examMode ? 'none' : '';
+      document.getElementById('curve-svg').style.visibility = examMode ? 'hidden' : 'visible';
       document.getElementById('m-state').textContent = stateText;
       banner.className = bannerClass; banner.textContent = bannerMsg;
 
@@ -1411,8 +1436,8 @@
 Analyte: ${document.getElementById('sel-analyte').value} | Titrant: ${document.getElementById('sel-titrant').value} (${norm} N/M)
 Indicator: ${document.getElementById('sel-indicator').value}
 Sample: ${sampleMg} mg | Factor: ${factor} mg/mL
-Titre Added: ${currentVol.toFixed(2)} mL (Est. EQ: ${eqVol.toFixed(2)} mL)
-Calculated Assay: ${assayMg.toFixed(2)} mg (${purityPct.toFixed(1)}%) | Status: ${stateText}`;
+Titre Added: ${currentVol.toFixed(2)} mL | Blank: ${blank} mL${examMode ? '' : ` (Endpoint: ${eqVol.toFixed(2)} mL)`}
+${examMode ? 'Your calculation: ______ mg = ______ %' : `Calculated Assay: ${assayMg.toFixed(2)} mg (${purityPct.toFixed(1)}%) | Status: ${stateText}`}`;
     }
 
     function stepAnimation(now) {
