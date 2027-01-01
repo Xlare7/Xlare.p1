@@ -167,6 +167,12 @@
       color: var(--safe-text);
     }
 
+    .banner-none {
+      background: #f1f5f9;
+      border-color: #64748b;
+      color: #334155;
+    }
+
     .banner-warn {
       background: var(--major-bg);
       border-color: var(--major-border);
@@ -248,7 +254,7 @@
 
       <div class="actions">
         <button class="btn-primary" id="checkBtn">Check Interactions</button>
-        <button class="btn-secondary" id="sampleBtn">Load Demo (Warfarin + Aspirin + Milk)</button>
+        <button class="btn-secondary" id="sampleBtn">Load Demo (Warfarin + Aspirin + Tetracycline + Milk)</button>
         <button class="btn-secondary" id="clearBtn">Clear All</button>
       </div>
     </div>
@@ -287,10 +293,11 @@
       { id: "alcohol", label: "Alcohol", type: "food" },
       { id: "leafy_greens", label: "Leafy Greens (Vitamin K)", type: "food" },
       { id: "banana", label: "Bananas / High-Potassium Foods", type: "food" },
-      { id: "coffee", label: "Coffee / Calcium Supplements", type: "food" }
+      { id: "coffee", label: "Coffee / Caffeine", type: "food" },
+      { id: "calcium", label: "Calcium Supplements", type: "food" }
     ];
 
-    // 2. 15 Verified Drug-Drug & Drug-Food Interaction Pairs
+    // 2. Drug-Drug & Drug-Food Interaction Pairs (educational list, verify against a standard reference)
     const INTERACTIONS = [
       {
         a: "warfarin", b: "aspirin", severity: "Major",
@@ -320,7 +327,7 @@
         a: "aspirin", b: "ibuprofen", severity: "Moderate",
         category: "Drug-Drug",
         mechanism: "Ibuprofen blocks aspirin's binding site on platelets (COX-1), reducing aspirin's heart-protective effect and increasing GI ulcer risk.",
-        action: "If both are required, take aspirin at least 2 hours before ibuprofen."
+        action: "Ask a doctor or pharmacist about timing. For immediate-release aspirin with ibuprofen 400 mg, FDA advises ibuprofen at least 30 minutes after aspirin, or more than 8 hours before it. This does not apply to enteric-coated aspirin, and it does not remove the stomach bleeding risk."
       },
       {
         a: "lisinopril", b: "ibuprofen", severity: "Moderate",
@@ -379,8 +386,38 @@
       {
         a: "levothyroxine", b: "coffee", severity: "Moderate",
         category: "Drug-Food",
-        mechanism: "Coffee and calcium supplements reduce the intestinal absorption of levothyroxine, making thyroid treatment less effective.",
-        action: "Take levothyroxine on an empty stomach with water and wait 30–60 minutes before coffee (4 hours before calcium)."
+        mechanism: "Coffee can reduce the intestinal absorption of levothyroxine, making thyroid treatment less effective.",
+        action: "Take levothyroxine on an empty stomach with water and wait 30–60 minutes before coffee."
+      },
+      {
+        a: "levothyroxine", b: "calcium", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Calcium binds levothyroxine in the gut and reduces its absorption.",
+        action: "Keep at least 4 hours between levothyroxine and calcium."
+      },
+      {
+        a: "tetracycline", b: "calcium", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Calcium chelates tetracycline, forming complexes that are poorly absorbed.",
+        action: "Do not take them together. Ask a pharmacist how far apart to space them."
+      },
+      {
+        a: "ciprofloxacin", b: "calcium", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Calcium binds ciprofloxacin and reduces its absorption.",
+        action: "Take ciprofloxacin at least 2 hours before or 6 hours after calcium."
+      },
+      {
+        a: "ciprofloxacin", b: "coffee", severity: "Moderate",
+        category: "Drug-Food",
+        mechanism: "Ciprofloxacin slows the breakdown of caffeine, so its effects are stronger and last longer.",
+        action: "Limit coffee and other caffeine during the course."
+      },
+      {
+        a: "warfarin", b: "ciprofloxacin", severity: "Major",
+        category: "Drug-Drug",
+        mechanism: "Ciprofloxacin can increase warfarin's anticoagulant effect and raise bleeding risk.",
+        action: "Needs prescriber review and close INR monitoring."
       }
     ];
 
@@ -429,7 +466,7 @@
       resultsCard.style.display = "block";
 
       if (ids.length < 2) {
-        resultsContainer.innerHTML = `<div class="result-banner banner-safe">Please add at least 2 drugs or food items to run a check.</div>`;
+        resultsContainer.innerHTML = `<div class="result-banner banner-none">Please add at least 2 drugs or food items to run a check.</div>`;
         return;
       }
 
@@ -437,10 +474,10 @@
 
       if (found.length === 0) {
         resultsContainer.innerHTML = `
-          <div class="result-banner banner-safe">
-            No known interactions found among the selected items in this 15-pair database.
+          <div class="result-banner banner-none">
+            Not found in our list of ${INTERACTIONS.length} pairs. This does NOT mean the combination is safe.
           </div>
-          <p class="item-detail">Tip: This prototype checks 15 common pairs. Always double-check complex prescriptions with a clinical reference.</p>
+          <p class="item-detail">Check with a pharmacist, a doctor or a standard interaction reference.</p>
         `;
         return;
       }
@@ -453,7 +490,7 @@
       `;
 
       // Sort Major warnings to the top
-      found.sort((x, y) => (x.severity === "Major" ? -1 : 1));
+      found.sort((x, y) => (y.severity === "Major") - (x.severity === "Major"));
 
       found.forEach(rule => {
         const itemA = getItemById(rule.a).label;
