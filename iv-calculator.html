@@ -302,7 +302,7 @@
   <div class="container">
     <div class="topbar">
       <a class="back-link" href="index.html">&larr; Back to Xlare Home</a>
-      <span class="badge">Project 04 &bull; Infusion &amp; Dilution</span>
+      <span class="badge">Project 03 &bull; Infusion &amp; Dilution</span>
     </div>
 
     <section class="hero">
@@ -498,6 +498,7 @@
         kpi2Label.textContent = 'Hourly Flow';
         kpi2Val.textContent = '—';
         setStatus('alert', 'Enter positive numbers for volume, duration, and drop factor.');
+        lastSummary = '';
         summaryBox.textContent = 'Waiting for valid inputs.';
         return;
       }
@@ -508,7 +509,7 @@
       const roundedGtt = Math.round(gttPerMin);
 
       kpi1Label.textContent = 'Drip Rate';
-      kpi1Val.textContent = `${roundedGtt} gtt/min`;
+      kpi1Val.textContent = gttPerMin < 1 ? '<1 gtt/min' : `${roundedGtt} gtt/min`;
       kpi2Label.textContent = 'Hourly Flow';
       kpi2Val.textContent = `${fmt(mlPerHr)} mL/hr`;
 
@@ -519,17 +520,19 @@
         rateLine = `\nConcentration: ${fmt(conc, 3)} mg/mL | Delivery: ${fmt(mgPerHr, 2)} mg/hr`;
       }
 
-      if (highAlert) {
+      if (gttPerMin < 1) {
+        setStatus('alert', 'Less than 1 drop per minute cannot be set by gravity. Check the inputs; such rates need an infusion or syringe pump.');
+      } else if (highAlert) {
         setStatus('warn', 'High-alert / pediatric mode: perform an independent two-person check and prefer a calibrated smart pump.');
       } else if (roundedGtt > 120) {
         setStatus('warn', 'Fast gravity rate (> 120 gtt/min): confirm tubing clamp limits and whether a pressure/pump route is intended.');
       } else {
-        setStatus('ok', `Standard check passed: ${fmt(gttPerMin, 1)} gtt/min exact (${roundedGtt} drops/min).`);
+        setStatus('ok', `Calculated (the order itself is not checked): ${fmt(gttPerMin, 1)} gtt/min exact (${roundedGtt} drops/min).`);
       }
 
       lastSummary = [
         `[Xlare IV Check] ${fmt(vol, 1)} mL over ${fmt(hours, 2)} hr (${Math.round(minutes)} min)`,
-        `Set: ${df} gtt/mL -> ${roundedGtt} gtt/min | ${fmt(mlPerHr)} mL/hr${rateLine}`
+        `Set: ${df} gtt/mL -> ${gttPerMin < 1 ? '<1' : roundedGtt} gtt/min | ${fmt(mlPerHr)} mL/hr${rateLine}`
       ].join('\n');
       summaryBox.textContent = lastSummary;
     }
@@ -546,6 +549,7 @@
         kpi2Label.textContent = 'Draw Volume';
         kpi2Val.textContent = '—';
         setStatus('alert', 'Enter valid positive values for vial strength, diluent, and target dose.');
+        lastSummary = '';
         summaryBox.textContent = 'Waiting for valid inputs.';
         return;
       }
@@ -560,7 +564,7 @@
       kpi2Val.textContent = `${fmt(drawMl, 2)} mL`;
 
       if (targetMg > strength) {
-        setStatus('alert', 'Target dose exceeds single-vial strength. Verify whether multiple vials are ordered.');
+        setStatus('alert', `Target dose exceeds one vial: it needs ${Math.ceil(targetMg / strength)} vials. Draw volume shown is the total across vials. Check the order.`);
       } else {
         setStatus('ok', `Total reconstituted volume: ${fmt(finalVol, 2)} mL (includes ${fmt(disp, 2)} mL displacement).`);
       }
@@ -583,6 +587,7 @@
         kpi2Label.textContent = 'Diluent to Add';
         kpi2Val.textContent = '—';
         setStatus('alert', 'Enter positive values for C1, C2, and V2.');
+        lastSummary = '';
         summaryBox.textContent = 'Waiting for valid inputs.';
         return;
       }
@@ -593,6 +598,7 @@
         kpi2Label.textContent = 'Diluent to Add';
         kpi2Val.textContent = '—';
         setStatus('alert', 'Target concentration (C2) cannot be higher than stock concentration (C1).');
+        lastSummary = '';
         summaryBox.textContent = 'Cannot concentrate a solution by dilution alone.';
         return;
       }
@@ -601,15 +607,17 @@
       const diluentMl = v2 - v1;
 
       kpi1Label.textContent = 'Stock Needed (V1)';
-      kpi1Val.textContent = `${fmt(v1, 2)} mL`;
+      kpi1Val.textContent = `${fmt(v1, v1 < 0.1 ? 4 : 2)} mL`;
       kpi2Label.textContent = 'Diluent to Add';
       kpi2Val.textContent = `${fmt(diluentMl, 2)} mL`;
 
-      setStatus('ok', `Mix ${fmt(v1, 2)} mL stock with ${fmt(diluentMl, 2)} mL diluent to reach ${fmt(v2, 2)} mL.`);
+      if (v1 < 0.1) {
+        setStatus('warn', `Stock volume (${fmt(v1, 4)} mL) is too small to measure accurately. Use a serial dilution.`);
+      } else setStatus('ok', `Mix ${fmt(v1, 2)} mL stock with ${fmt(diluentMl, 2)} mL diluent to reach ${fmt(v2, 2)} mL.`);
 
       lastSummary = [
         `[Xlare Dilution] C1=${fmt(c1)} mg/mL -> C2=${fmt(c2)} mg/mL, V2=${fmt(v2, 2)} mL`,
-        `Withdraw ${fmt(v1, 2)} mL stock + add ${fmt(diluentMl, 2)} mL diluent`
+        `Withdraw ${fmt(v1, v1 < 0.1 ? 4 : 2)} mL stock + add ${fmt(diluentMl, 2)} mL diluent`
       ].join('\n');
       summaryBox.textContent = lastSummary;
     }
